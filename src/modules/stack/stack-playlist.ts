@@ -341,6 +341,9 @@ export function createStackPlaylist(ctx: StackPlaylistContext): StackPlaylistDom
           btn.classList.remove("button", "is-dark", "is-small");
         }
       }
+      // Icon-only buttons get a fixed square footprint so the row stays even.
+      const hasText = (btn.textContent || "").trim().length > 0;
+      btn.classList.toggle("btfw-plbar__icon-btn", !hasText);
     };
 
     if (controlsBar.parentElement !== mainContainer) {
