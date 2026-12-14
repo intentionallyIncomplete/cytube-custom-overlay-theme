@@ -83,7 +83,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 .btfw-panel-btn.is-active,
 .btfw-panel-btn:focus-visible {
   background: color-mix(in srgb, var(--btfw-color-accent) 22%, var(--btfw-color-panel) 78%);
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 70%, transparent 30%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   color: var(--btfw-color-text);
   outline: none;
 }
@@ -285,7 +285,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
   font-size: 10px;
   padding: 2px 7px;
   border-radius: 4px;
-  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 65%, transparent 35%);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   background: transparent;
   color: color-mix(in srgb, var(--btfw-color-accent) 80%, var(--btfw-color-text) 20%);
   cursor: pointer;
@@ -332,7 +332,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 
 .btfw-panels-menu-btn.is-expanded {
   filter: brightness(1.1);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btfw-color-accent) 55%, transparent 45%);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
 }
 
 /* ---------- Nav menu launcher (stacked layout) ---------- */
@@ -424,7 +424,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 .btfw-nav-menu-item:hover,
 .btfw-nav-menu-item:focus-visible {
   filter: brightness(1.08);
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 48%, transparent 52%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   color: var(--btfw-navbar-link-hover, var(--btfw-color-text));
   transform: translateY(-1px);
   box-shadow:
@@ -471,7 +471,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 .btfw-nav-menu-avatar-btn:focus-visible,
 .btfw-nav-menu-avatar-wrap.open .btfw-nav-menu-avatar-btn {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 62%, transparent 38%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   filter: brightness(1.06);
   outline: none;
 }
@@ -504,7 +504,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 
 .btfw-nav-menu-avatar-wrap .dropdown-menu > li > a:hover,
 .btfw-nav-menu-avatar-wrap .dropdown-menu > li > a:focus {
-  background: color-mix(in srgb, var(--btfw-color-accent) 22%, transparent 78%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
   color: var(--btfw-navbar-link-hover, var(--btfw-color-text));
 }
 
