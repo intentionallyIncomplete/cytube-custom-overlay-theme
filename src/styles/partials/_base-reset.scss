@@ -270,7 +270,7 @@ footer {
       color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%),
       color-mix(in srgb, var(--btfw-color-panel) 92%, transparent 8%));
   border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
   color: color-mix(in srgb, var(--btfw-color-text) 96%, transparent 4%);
 }
 

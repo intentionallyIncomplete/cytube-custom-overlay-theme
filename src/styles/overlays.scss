@@ -746,7 +746,7 @@
     color-mix(in srgb, var(--btfw-color-accent) 74%, white 26%));
   border: none;
   color: var(--btfw-color-on-accent);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 .modal .button.is-link:hover,
 .modal .button.is-primary:hover {

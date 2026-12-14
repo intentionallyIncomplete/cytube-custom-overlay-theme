@@ -155,10 +155,10 @@
 }
 
 #btfw-theme-modal .btfw-ts-tabs li.is-active a{
-  background: var(--btfw-navbar-pill-bg);
-  color: var(--btfw-navbar-pill-text);
-  border-color: color-mix(in srgb, var(--btfw-border) 80%, transparent 20%);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  background: var(--btfw-state-selected);
+  color: var(--btfw-color-text);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%);
+  box-shadow: none;
 }
 
 #btfw-theme-modal .btfw-ts-grid{

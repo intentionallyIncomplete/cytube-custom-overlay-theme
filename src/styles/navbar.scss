@@ -347,7 +347,7 @@ form#logoutform.btfw-logoutform--hidden,
     color-mix(in srgb, var(--btfw-color-accent) 26%, transparent 74%));
   color: var(--btfw-navbar-pill-text, var(--btfw-navbar-link-hover));
   font-weight: 600;
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #btfw-navhost.btfw-navhost--mobile .btfw-nav-pill:hover,

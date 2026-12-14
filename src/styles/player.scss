@@ -287,15 +287,13 @@
       color-mix(in srgb, var(--btfw-color-accent) 58%, transparent 42%));
   border: 0;
   color: color-mix(in srgb, var(--btfw-color-text) 98%, white 2%);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%),
-    0 6px 16px color-mix(in srgb, black 22%, transparent 78%);
+  box-shadow: var(--btfw-elevation);
 
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-play-control:hover{
   transform: translateY(-1px);
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%),
-    0 8px 18px color-mix(in srgb, black 26%, transparent 74%);
+  box-shadow: var(--btfw-elevation);
 
 }
 
@@ -341,7 +339,7 @@
       color-mix(in srgb, var(--btfw-color-accent) 96%, white 4%),
       color-mix(in srgb, var(--btfw-color-accent) 64%, transparent 36%));
   border-radius: inherit;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-load-progress{
@@ -379,12 +377,12 @@
   transform: translate(-50%, -50%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--btfw-color-accent) 94%, white 6%);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
   transition: box-shadow 0.16s ease;
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-progress-control:hover .vjs-progress-holder .vjs-slider-bar::after{
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 
 }
 
@@ -489,7 +487,7 @@
   transform: translate(50%, -50%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--btfw-color-accent) 94%, white 6%);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
   pointer-events: none;
 }
 
@@ -545,7 +543,7 @@
   transform: translate(50%, -50%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--btfw-color-accent) 16%, white 84%);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
   pointer-events: none;
 }
 
@@ -796,8 +794,7 @@
       color-mix(in srgb, var(--btfw-color-accent) 58%, var(--btfw-color-panel) 42%)) !important;
   border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
   color: var(--btfw-color-on-accent) !important;
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%),
-    0 4px 12px color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%);
+  box-shadow: var(--btfw-elevation);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -816,7 +813,7 @@
 }
 
 #btfw-addmedia-btn[aria-expanded="true"] {
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 
 .btfw-addmedia-panel {
@@ -873,7 +870,7 @@
 .btfw-addmedia-tab:hover {
   color: var(--btfw-color-text);
   border-color: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
+  box-shadow: var(--btfw-elevation);
 }
 
 .btfw-addmedia-tab.is-active {
@@ -882,7 +879,7 @@
       color-mix(in srgb, var(--btfw-color-accent) 26%, var(--btfw-color-panel) 74%));
   border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   color: var(--btfw-color-on-accent);
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 
 .btfw-addmedia-close {
@@ -969,7 +966,7 @@
   color: var(--btfw-color-on-accent) !important;
   font-weight: 600;
   padding: 10px 16px;
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
   transition: transform 0.16s ease, filter 0.16s ease;
   white-space: nowrap;
 }
@@ -1206,12 +1203,12 @@
       color-mix(in srgb, var(--btfw-color-accent) 68%, transparent 32%)) !important;
   border: none !important;
   color: color-mix(in srgb, var(--btfw-color-text) 96%, white 4%) !important;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%) !important;
+  box-shadow: var(--btfw-elevation) !important;
 }
 
 #videowrap .video-js .vjs-text-track-settings .vjs-done-button:hover {
   filter: brightness(1.08) !important;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%) !important;
+  box-shadow: var(--btfw-elevation) !important;
 }
 
 /* Close button */

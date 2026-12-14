@@ -622,11 +622,9 @@ nav.pagination.is-centered.btfw-gif-pager {
 .btfw-card-head > ul > li.active > button,
 .btfw-card-head > ul > li.is-active > a,
 .btfw-card-head > ul > li.is-active > button {
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--btfw-color-accent) 86%, white 14%),
-    color-mix(in srgb, var(--btfw-color-accent) 62%, transparent 38%));
-  color: color-mix(in srgb, var(--btfw-color-text) 98%, white 2%);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  background: var(--btfw-state-selected);
+  color: var(--btfw-color-text);
+  box-shadow: inset 2px 0 0 0 var(--btfw-state-rail);
 }
 
 .tabs,

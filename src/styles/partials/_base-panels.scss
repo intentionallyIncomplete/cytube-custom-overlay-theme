@@ -427,9 +427,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
   border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   color: var(--btfw-navbar-link-hover, var(--btfw-color-text));
   transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 18%, transparent 82%),
-    0 6px 14px color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
+  box-shadow: var(--btfw-elevation);
   outline: none;
 }
 
