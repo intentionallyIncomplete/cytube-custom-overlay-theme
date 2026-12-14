@@ -709,10 +709,24 @@
   font-weight: 500;
 }
 
+/* Playlist host containers: CyTube ships these with no class, so tag them at runtime */
+.btfw-playlist-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--btfw-space-2);
+  min-width: 0;
+}
+
+.btfw-playlist-row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 #queue li.queue_entry .btn-group .btn:hover,
 .queue_entry .btn-group .btn:hover {
-  background: var(--btfw-color-accent);
-  color: var(--btfw-color-on-accent) !important;
+  background: var(--btfw-state-selected);
+  color: var(--btfw-color-text) !important;
 }
 
 #queue li.queue_entry .qe_clear,
@@ -738,28 +752,31 @@
   }
 }
 
+#btfw-stack #queue li.queue_entry.queue_active,
+#btfw-stack #queue li.queue_entry.playing,
 #queue li.queue_entry.queue_active,
 #queue li.queue_entry.playing,
 #queue li.queue_active,
 .queue_entry.queue_active,
 .queue_entry.playing {
-  background: var(--btfw-color-accent) !important;
-  border-color: var(--btfw-color-accent) !important;
-  color: var(--btfw-color-on-accent);
+  background: var(--btfw-state-selected) !important;
+  border-color: transparent !important;
+  box-shadow: inset 2px 0 0 0 var(--btfw-state-rail);
+  color: var(--btfw-color-text);
 }
 
 #queue li.queue_entry.queue_active .qe_title,
 #queue li.queue_entry.playing .qe_title,
 .queue_entry.queue_active .qe_title,
 .queue_entry.playing .qe_title {
-  color: var(--btfw-color-on-accent);
+  color: var(--btfw-color-text);
 }
 
 #queue li.queue_entry.queue_active .qe_time,
 #queue li.queue_entry.playing .qe_time,
 .queue_entry.queue_active .qe_time,
 .queue_entry.playing .qe_time {
-  color: var(--btfw-color-on-accent) !important;
+  color: var(--btfw-color-text-soft) !important;
 }
 
 #queue li.queue_entry.is-temp,

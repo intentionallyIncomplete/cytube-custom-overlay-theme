@@ -58,6 +58,12 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-space-3: 12px;
     --btfw-space-4: 16px;
     --btfw-space-5: 24px;
+
+    // Emphasis tiers: accent is a semantic token, not a continuous tint knob.
+    // selected = accent-tinted surface + rail; hover = subtle tint; action = solid accent.
+    --btfw-state-hover: color-mix(in srgb, var(--btfw-color-accent) 7%, var(--btfw-color-panel) 93%);
+    --btfw-state-selected: color-mix(in srgb, var(--btfw-color-accent) 12%, var(--btfw-color-panel) 88%);
+    --btfw-state-rail: color-mix(in srgb, var(--btfw-color-accent) 70%, transparent 30%);
     --btfw-surface-highlight: color-mix(in srgb, var(--btfw-color-text) 8%, transparent 92%);
     --btfw-surface-divider: color-mix(in srgb, var(--btfw-color-text) 10%, transparent 90%);
     --btfw-chat-min: #{$btfw-chat-min};

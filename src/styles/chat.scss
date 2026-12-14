@@ -820,7 +820,7 @@
   cursor: pointer;
   user-select: none;
 }
-.btfw-ct-item:hover{ background: color-mix(in srgb, var(--btfw-color-accent) 34%, transparent 66%); }
+.btfw-ct-item:hover{ background: var(--btfw-state-hover); }
 .btfw-ct-item > span { font-size: 12px; opacity: .9; }
 
 .btfw-ct-swatch{
@@ -892,7 +892,7 @@
   background: color-mix(in srgb, var(--btfw-color-surface) 82%, transparent 18%);
   border: 1px solid color-mix(in srgb, var(--btfw-border) 72%, transparent 28%);
 }
-#btfw-ct-modal .btfw-ct-item:hover{ background: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%); }
+#btfw-ct-modal .btfw-ct-item:hover{ background: var(--btfw-state-hover); }
 #btfw-ct-modal .btfw-ct-item > span{ font-size: 12px; opacity:.9; }
 
 #btfw-ct-modal .btfw-ct-section{ margin-top: 6px; }
