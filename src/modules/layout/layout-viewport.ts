@@ -19,6 +19,21 @@ import {
   MAX_VIDEO_RATIO
 } from "./layout-state.js";
 
+/** Host playlist containers ship with no class; assign stable hooks so styles never target bare ids. */
+const PLAYLIST_HOST_CLASSES: Record<string, string> = {
+  rightpane: "btfw-playlist-pane",
+  playlistrow: "btfw-playlist-row",
+  playlistwrap: "btfw-playlist-wrap",
+  queuecontainer: "btfw-queue-container"
+};
+
+function tagPlaylistHosts(): void {
+  Object.keys(PLAYLIST_HOST_CLASSES).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add(PLAYLIST_HOST_CLASSES[id]!);
+  });
+}
+
 export interface LayoutViewportDomain {
   setTop(): void;
   updateResponsiveLayout(): void;
@@ -511,6 +526,7 @@ export function createLayoutViewportDomain(ctx: {
     }
 
     ["videowrap", "playlistrow", "playlistwrap", "queuecontainer", "queue", "plmeta", "chatwrap", "controlsrow", "rightcontrols"].forEach((id) => stripDeep(document.getElementById(id)));
+    tagPlaylistHosts();
     moveCurrent();
     const left = document.getElementById("btfw-leftpad");
     ensureVideoStage(left);

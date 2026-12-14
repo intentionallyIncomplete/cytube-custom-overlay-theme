@@ -28,13 +28,13 @@
 
 #btfw-motd-modal .note-btn:hover,
 #channeloptions .note-btn:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
   color: var(--btfw-color-text);
 }
 
 #btfw-motd-modal .note-btn.active,
 #channeloptions .note-btn.active {
-  background: color-mix(in srgb, var(--btfw-color-accent) 30%, transparent 70%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
   color: var(--btfw-color-accent);
 }
 
@@ -55,7 +55,7 @@
 
 #btfw-motd-modal .dropdown-item:hover,
 #channeloptions .dropdown-item:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 20%, transparent 80%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
 }
 
 /* Editing Area */

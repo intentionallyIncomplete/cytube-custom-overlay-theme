@@ -19,7 +19,7 @@ BTFW.define("feature:chat-avatars", [], async () => {
       const stored = localStorage.getItem(AVATAR_KEY);
       if (stored === "off" || stored === "big" || stored === "small") return stored;
     } catch(_) {}
-    return "big";
+    return "small";
   }
 
   function saveMode(mode){
@@ -334,7 +334,7 @@ BTFW.define("feature:chat-avatars", [], async () => {
       chatwrap.classList.add(`btfw-avatars-${mode}`);
     }
 
-    const size = mode === "big" ? 40 : mode === "off" ? 0 : 28;
+    const size = mode === "big" ? 32 : mode === "off" ? 0 : 28;
     document.documentElement.style.setProperty("--btfw-avatar-size", `${size}px`);
 
     const indent = size > 0 ? 16 + size + 4 : 0;

@@ -200,8 +200,8 @@
 #btfw-vsplit:hover::before,
 body.btfw-resizing #btfw-vsplit::before{
   width: 8px;
-  background: color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
+  box-shadow: none;
 }
 
 body.btfw-resizing {

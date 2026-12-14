@@ -62,8 +62,8 @@ html[data-btfw-theme="dark"] .textarea,
 html[data-btfw-theme="dark"] .select select {
   background: color-mix(in srgb, var(--btfw-color-panel) 94%, transparent 6%) !important;
   color: var(--btfw-color-text) !important;
-  border: 0 !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btfw-surface-divider) 85%, transparent 15%) !important;
+  border: 1px solid color-mix(in srgb, var(--btfw-surface-divider) 85%, transparent 15%) !important;
+  box-shadow: none !important;
 }
 html[data-btfw-theme="dark"] .input::placeholder,
 html[data-btfw-theme="dark"] .textarea::placeholder {
