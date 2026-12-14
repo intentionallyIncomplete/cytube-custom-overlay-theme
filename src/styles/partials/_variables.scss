@@ -1,14 +1,16 @@
 // Layout and spacing tokens (compile-time). Emitted as CSS custom properties on :root.
-$btfw-top: 64px;
+$btfw-top: 56px;
 $btfw-gap: 10px;
 $btfw-radius: 4px;
+$btfw-radius-md: 8px;
+$btfw-radius-lg: 12px;
 $btfw-chat-min: 320px;
 $btfw-chat-max: 30vw;
 $btfw-split-width: 8px;
 $btfw-video-share: 0.55;
 $btfw-stack-max-h: 45%;
-$btfw-stack-header-min-h: 48px;
-$btfw-navbar-height: 60px;
+$btfw-stack-header-min-h: 36px;
+$btfw-navbar-height: 52px;
 
 // Theme fallbacks when channel theme vars are unset
 $btfw-color-bg-fallback: #0b0f12;
@@ -46,6 +48,16 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-border: color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%);
     --btfw-card-bg: color-mix(in srgb, var(--btfw-color-panel) 88%, transparent 12%);
     --btfw-radius: #{$btfw-radius};
+    --btfw-radius-md: #{$btfw-radius-md};
+    --btfw-radius-lg: #{$btfw-radius-lg};
+    --btfw-radius-pill: 999px;
+
+    // Spacing scale — prefer these over raw px literals in component rules.
+    --btfw-space-1: 4px;
+    --btfw-space-2: 8px;
+    --btfw-space-3: 12px;
+    --btfw-space-4: 16px;
+    --btfw-space-5: 24px;
     --btfw-surface-highlight: color-mix(in srgb, var(--btfw-color-text) 8%, transparent 92%);
     --btfw-surface-divider: color-mix(in srgb, var(--btfw-color-text) 10%, transparent 90%);
     --btfw-chat-min: #{$btfw-chat-min};
@@ -54,12 +66,17 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-overlay-bg: color-mix(in srgb, var(--btfw-color-panel) 92%, transparent 8%);
     --btfw-overlay-elevated: color-mix(in srgb, var(--btfw-color-surface) 92%, transparent 8%);
     --btfw-overlay-border: color-mix(in srgb, var(--btfw-color-accent) 10%, transparent 90%);
-    --btfw-overlay-shadow: 0 8px 20px color-mix(in srgb, var(--btfw-color-bg) 40%, transparent 60%),
-      0 2px 6px color-mix(in srgb, var(--btfw-color-bg) 30%, transparent 70%);
+
+    // Single elevation layer: one soft shadow per surface, no stacked plates.
+    --btfw-elevation:
+      0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 42%, transparent 58%);
+    --btfw-overlay-shadow:
+      0 6px 16px color-mix(in srgb, var(--btfw-color-bg) 42%, transparent 58%);
     --btfw-glass-bg: color-mix(in srgb, var(--btfw-color-panel) 88%, transparent 12%);
     --btfw-glass-border: color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
-    --btfw-glass-shadow: 0 6px 16px color-mix(in srgb, var(--btfw-color-bg) 38%, transparent 62%);
-    --btfw-stack-gap: calc(var(--btfw-gap) + 6px);
+    --btfw-glass-shadow:
+      0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 38%, transparent 62%);
+    --btfw-stack-gap: calc(var(--btfw-gap) + 2px);
     --btfw-stack-glass-bg: color-mix(in srgb, var(--btfw-color-panel) 26%, transparent 74%);
     --btfw-stack-glass-bg-nested: color-mix(in srgb, var(--btfw-color-panel) 16%, transparent 84%);
     --btfw-stack-glass-shadow: 0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 14%, transparent 86%);
@@ -80,8 +97,8 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
         color-mix(in srgb, var(--btfw-color-accent) 22%, transparent 78%));
     --btfw-navbar-border: color-mix(in srgb, var(--btfw-color-accent) 26%, transparent 74%);
     --btfw-navbar-divider: color-mix(in srgb, var(--btfw-color-panel) 60%, transparent 40%);
-    --btfw-navbar-shadow: 0 6px 16px color-mix(in srgb, var(--btfw-color-bg) 36%, transparent 64%),
-      0 2px 6px color-mix(in srgb, var(--btfw-color-bg) 28%, transparent 72%);
+    --btfw-navbar-shadow:
+      0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 34%, transparent 66%);
     --btfw-navbar-link: color-mix(in srgb, var(--btfw-color-text) 94%, transparent 6%);
     --btfw-navbar-link-soft: color-mix(in srgb, var(--btfw-color-text) 70%, transparent 30%);
     --btfw-navbar-link-hover: var(--btfw-color-text);

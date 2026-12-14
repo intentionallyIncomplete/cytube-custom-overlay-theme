@@ -182,13 +182,12 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 84px;
-  height: 84px;
-  border-radius: 22px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--btfw-radius-lg);
   background: color-mix(in srgb, var(--btfw-color-bg) 30%, black 70%);
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 26%, transparent 74%);
-  box-shadow: 0 16px 34px color-mix(in srgb, var(--btfw-color-bg) 56%, transparent 44%),
-    0 6px 16px color-mix(in srgb, black 20%, transparent 80%);
+  box-shadow: var(--btfw-elevation);
 
   display: grid;
   place-items: center;
@@ -216,13 +215,13 @@
 
 #videowrap .video-js.btfw-videojs-themed .vjs-control-bar{
   position: absolute;
-  inset-inline: clamp(12px, 4vw, 26px);
-  bottom: clamp(12px, 3vw, 28px);
+  inset-inline: clamp(8px, 2vw, 14px);
+  bottom: clamp(8px, 2vw, 14px);
   display: flex;
   align-items: center;
-  gap: clamp(10px, 2.5vw, 18px);
-  padding: clamp(10px, 1.6vw, 16px) clamp(14px, 2.6vw, 20px);
-  border-radius: clamp(14px, 2vw, 18px);
+  gap: clamp(6px, 1.4vw, 10px);
+  padding: clamp(6px, 1.2vw, 10px) clamp(8px, 1.8vw, 12px);
+  border-radius: var(--btfw-radius-md);
   background: linear-gradient(135deg,
       color-mix(in srgb, var(--btfw-vjs-surface) 86%, transparent 14%),
       color-mix(in srgb, var(--btfw-vjs-surface-strong) 92%, transparent 8%));
@@ -261,9 +260,9 @@
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-button{
-  width: clamp(34px, 4.6vw, 40px);
-  height: clamp(34px, 4.6vw, 40px);
-  border-radius: 12px;
+  width: clamp(28px, 4vw, 32px);
+  height: clamp(28px, 4vw, 32px);
+  border-radius: var(--btfw-radius-md);
   background: color-mix(in srgb, var(--btfw-vjs-surface-strong) 86%, transparent 14%);
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
   display: inline-flex;
@@ -1087,10 +1086,9 @@
 #videowrap .video-js .vjs-text-track-settings .vjs-modal-dialog-content {
   background: color-mix(in srgb, var(--btfw-color-surface) 96%, transparent 4%) !important;
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%) !important;
-  border-radius: 18px !important;
-  padding: 24px !important;
-  box-shadow: 0 20px 48px color-mix(in srgb, var(--btfw-color-bg) 64%, transparent 36%),
-              0 8px 24px color-mix(in srgb, black 32%, transparent 68%) !important;
+  border-radius: var(--btfw-radius-lg) !important;
+  padding: var(--btfw-space-4) !important;
+  box-shadow: var(--btfw-overlay-shadow) !important;
   color: var(--btfw-color-text) !important;
 }
 

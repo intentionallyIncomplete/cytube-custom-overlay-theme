@@ -75,8 +75,8 @@
   /* Big play button theming */
   .vjs-big-play-button {
     background: color-mix(in srgb, var(--btfw-color-accent) 85%, transparent 15%) !important;
-    border: 2px solid var(--btfw-color-accent) !important;
-    border-radius: 12px !important;
+    border: 1px solid var(--btfw-color-accent) !important;
+    border-radius: var(--btfw-radius-lg) !important;
     color: var(--btfw-color-on-accent) !important;
     
     &:hover {

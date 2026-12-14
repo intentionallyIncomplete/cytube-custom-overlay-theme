@@ -82,7 +82,7 @@
   column-gap: 10px;
   row-gap: 0;
   min-height: var(--btfw-stack-header-min-h);
-  padding: 10px 12px;
+  padding: var(--btfw-space-2) var(--btfw-space-3);
   border-bottom: 0;
   flex-shrink: 0;
   box-sizing: border-box;

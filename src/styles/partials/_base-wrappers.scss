@@ -62,10 +62,8 @@
   flex-direction: column;
   background: color-mix(in srgb, var(--btfw-color-surface) 96%, transparent 4%);
   border: 0;
-  border-radius: 26px;
-  box-shadow:
-    0 32px 64px color-mix(in srgb, var(--btfw-color-bg) 60%, transparent 40%),
-    0 12px 28px color-mix(in srgb, var(--btfw-color-bg) 45%, transparent 55%);
+  border-radius: var(--btfw-radius-lg);
+  box-shadow: var(--btfw-overlay-shadow);
   color: var(--btfw-color-text);
   overflow: hidden;
 }
@@ -85,10 +83,10 @@
 
 #btfw-theme-modal .modal-card-body{
   background: color-mix(in srgb, var(--btfw-color-surface) 94%, transparent 6%);
-  padding: 24px 28px 30px;
+  padding: var(--btfw-space-4) var(--btfw-space-4) var(--btfw-space-5);
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--btfw-space-3);
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -145,11 +143,11 @@
   display: inline-flex !important;
   visibility: visible !important;
   opacity: 1 !important;
-  border-radius: 999px;
+  border-radius: var(--btfw-radius-md);
   border: 1px solid transparent;
   background: color-mix(in srgb, var(--btfw-color-panel) 80%, transparent 20%);
   color: color-mix(in srgb, var(--btfw-color-text) 82%, transparent 18%);
-  padding: 8px 18px;
+  padding: var(--btfw-space-1) var(--btfw-space-3);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -165,7 +163,7 @@
 
 #btfw-theme-modal .btfw-ts-grid{
   display: grid;
-  gap: 18px;
+  gap: var(--btfw-space-3);
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
@@ -173,17 +171,21 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Flattened settings group: a divided row set inside the modal body, not a card on a card. */
 #btfw-theme-modal .btfw-ts-card{
-  background: color-mix(in srgb, var(--btfw-color-panel) 92%, transparent 8%);
+  background: transparent;
   border: 0;
-  border-radius: var(--btfw-radius);
-  padding: 20px 22px;
-  box-shadow:
-    0 24px 48px color-mix(in srgb, var(--btfw-color-bg) 55%, transparent 45%),
-    inset 0 1px 0 color-mix(in srgb, var(--btfw-color-text) 8%, transparent 92%);
+  border-radius: 0;
+  padding: var(--btfw-space-3) 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--btfw-surface-divider);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--btfw-space-2);
+}
+
+#btfw-theme-modal .btfw-ts-card:last-child{
+  border-bottom: 0;
 }
 
 #btfw-theme-modal .btfw-ts-card__header h3{
@@ -203,7 +205,7 @@
 #btfw-theme-modal .btfw-ts-card__body{
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--btfw-space-2);
 }
 
 #btfw-theme-modal .btfw-ignore-items{
@@ -595,7 +597,7 @@
   }
 
   #btfw-theme-modal .modal-card-body{
-    padding: 22px 18px 26px;
+    padding: var(--btfw-space-4) var(--btfw-space-3) var(--btfw-space-5);
   }
 }
 .buttons.is-right.btfw-motd-editrow {

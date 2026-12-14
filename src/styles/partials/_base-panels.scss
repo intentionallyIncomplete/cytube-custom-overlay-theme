@@ -24,7 +24,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 }
 
 .btfw-panel-bar {
-  --btfw-panel-btn-size: 38px;
+  --btfw-panel-btn-size: 30px;
   position: absolute;
   bottom: calc(100% + 6px);
   left: 0;
@@ -57,7 +57,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
   height: var(--btfw-panel-btn-size);
   border-radius: 50%;
   padding: 0;
-  border: 2px solid color-mix(in srgb, var(--btfw-color-accent) 35%, var(--btfw-border) 65%);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 35%, var(--btfw-border) 65%);
   background: color-mix(in srgb, var(--btfw-color-panel) 88%, var(--btfw-color-bg) 12%);
   color: color-mix(in srgb, var(--btfw-color-accent) 75%, var(--btfw-color-text) 25%);
   font-size: 11px;
@@ -90,7 +90,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 
 .btfw-panel-container {
   position: absolute;
-  left: calc(var(--btfw-panel-btn-size) + 8px);
+  left: calc(var(--btfw-panel-btn-size) + 6px);
   bottom: 0;
   width: min(72vw, 280px);
   background: color-mix(in srgb, var(--btfw-color-panel) 94%, var(--btfw-color-bg) 6%);
@@ -398,7 +398,7 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
   min-height: var(--btfw-nav-menu-item-h);
   height: var(--btfw-nav-menu-item-h);
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--btfw-radius-md);
   border: 1px solid color-mix(in srgb, var(--btfw-border) 62%, transparent 38%);
   background: radial-gradient(120% 140% at 28% 28%,
     color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%),
@@ -446,11 +446,11 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border-radius: 999px;
-  border: 2px solid color-mix(in srgb, var(--btfw-color-accent) 38%, var(--btfw-border) 62%);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 38%, var(--btfw-border) 62%);
   background: color-mix(in srgb, var(--btfw-color-panel) 90%, transparent 10%);
   box-shadow: var(--btfw-navbar-shadow, 0 6px 18px rgba(0, 0, 0, 0.24));
   cursor: pointer;
@@ -459,8 +459,8 @@ html.btfw-panels-flyout-open .btfw-chat-actions {
 }
 
 .btfw-nav-menu-avatar-btn__img {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
