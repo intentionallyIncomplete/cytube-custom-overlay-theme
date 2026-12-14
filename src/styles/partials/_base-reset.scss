@@ -124,6 +124,13 @@ footer {
     background: transparent !important;
     padding: 4px 0;
     box-shadow: none !important;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--btfw-space-2);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--btfw-color-text) 62%, transparent 38%);
 }
 #wrap {
   padding: 0 0 0px !important;

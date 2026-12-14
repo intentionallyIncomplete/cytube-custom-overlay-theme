@@ -789,31 +789,31 @@
 }
 
 #btfw-addmedia-btn {
-  background: linear-gradient(140deg,
-      color-mix(in srgb, var(--btfw-color-accent) 74%, transparent 26%),
-      color-mix(in srgb, var(--btfw-color-accent) 58%, var(--btfw-color-panel) 42%)) !important;
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
-  color: var(--btfw-color-on-accent) !important;
-  box-shadow: var(--btfw-elevation);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, var(--btfw-color-surface) 84%) !important;
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
+  color: var(--btfw-color-text) !important;
+  box-shadow: none;
   text-transform: none;
   letter-spacing: 0.02em;
 }
 
 #btfw-addmedia-btn .fa {
-  margin-right: 6px;
+  margin-right: 0;
 }
 
 #btfw-addmedia-btn:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--btfw-color-accent) 24%, var(--btfw-color-surface) 76%) !important;
+  transform: none;
 }
 
 #btfw-addmedia-btn:active {
-  transform: translateY(0);
+  transform: none;
 }
 
 #btfw-addmedia-btn[aria-expanded="true"] {
-  box-shadow: var(--btfw-elevation);
+  background: var(--btfw-state-selected) !important;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 60%, transparent 40%) !important;
+  box-shadow: none;
 }
 
 .btfw-addmedia-panel {

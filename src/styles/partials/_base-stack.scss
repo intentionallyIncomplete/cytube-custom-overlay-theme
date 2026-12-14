@@ -465,7 +465,7 @@
 .btfw-plbar__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     justify-content: flex-start;
     width: 100%;
     align-self: stretch;
@@ -479,10 +479,26 @@
   gap: 6px;
 }
 
+/* Segmented clusters: one separator between groups, no per-button borders. */
 .btfw-plbar__control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding-left: 8px;
+  margin-left: 2px;
+  border-left: 1px solid color-mix(in srgb, var(--btfw-surface-divider) 80%, transparent 20%);
+}
+
+.btfw-plbar__control:first-child {
+  padding-left: 0;
+  margin-left: 0;
+  border-left: 0;
+}
+
+.btfw-plbar__control.btn-group > .btn {
+  border-radius: var(--btfw-radius) !important;
+  margin-left: 0 !important;
+  border: 1px solid transparent !important;
 }
 
 .btfw-plbar__control form {
@@ -492,9 +508,11 @@
 .btfw-plbar__action-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
+/* One height, one radius, one padding for every control in the bar. */
 .btfw-plbar__actions button,
 .btfw-plbar__actions .button,
 .btfw-plbar__actions a.btn,
@@ -502,14 +520,27 @@
 .btfw-plbar__actions input[type=submit],
 .btfw-plbar__actions input[type=reset] {
   background: color-mix(in srgb, var(--btfw-color-surface) 82%, transparent 18%);
-  border: 0;
-  border-radius: var(--btfw-radius);
+  border: 1px solid transparent;
+  border-radius: var(--btfw-radius) !important;
+  box-shadow: none;
   color: var(--btfw-color-text) !important;
-  padding: 6px 12px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  line-height: 1;
   font-size: 12px;
   font-weight: 600;
-  transition: background 0.14s ease, transform 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
   text-decoration: none;
+}
+
+.btfw-plbar__actions .btfw-plbar__icon-btn,
+.btfw-plbar__actions .btfw-plbar__action-btn:has(> i:only-child),
+.btfw-plbar__actions .btfw-plbar__action-btn:has(> span:only-child > i:only-child) {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  gap: 0;
 }
 
 .btfw-plbar__actions select {
