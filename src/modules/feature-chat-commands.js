@@ -1,9 +1,10 @@
-BTFW.define("feature:chat-commands", ["util:tmdb-proxy", "util:tmdb-card", "util:chatAutoscroll"], async ({ init }) => {
+BTFW.define("feature:chat-commands", ["util:tmdb-proxy", "util:tmdb-card", "util:tmdb-id", "util:chatAutoscroll"], async ({ init }) => {
   const $  = (s,r=document)=>r.querySelector(s);
   const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const motion = await BTFW.init("util:motion");
   const tmdb = await init("util:tmdb-proxy");
   const tmdbCard = await init("util:tmdb-card");
+  const tmdbId = await init("util:tmdb-id");
   const chatAutoscroll = await init("util:chatAutoscroll");
   const now = ()=>Date.now();
 
@@ -132,7 +133,32 @@ addCommand("cast", async (ctx)=>{
   sendChat(out);
   return "";
 }, { desc:"Show cast by TMDB id (movie by default)", usage:"!cast [tv] <tmdb id>" });
-  
+
+ function currentVideoTitle(){
+   try { return (document.querySelector("#currenttitle")?.textContent || "").trim(); } catch(_) { return ""; }
+ }
+
+ // Pin the TMDB/IMDb id for the video on screen. The movie-info header uses it
+ // only when its title search finds nothing, so it never overrides a good match.
+ addCommand("set", (ctx)=>{
+   const args = ctx.args.join(" ").trim();
+   if (!args) {
+     const current = tmdbId.describe();
+     sysLocal(current
+       ? `TMDB id: ${current} (used when the title lookup finds nothing)`
+       : "No TMDB id set. Usage: !set <tmdb id | tv:<id> | tt…>");
+     return "";
+   }
+   if (/^(clear|none|off|unset)$/i.test(args)) {
+     tmdbId.clear();
+     sysLocal("TMDB id cleared.");
+     return "";
+   }
+   const result = tmdbId.set(args, { title: currentVideoTitle() });
+   sysLocal(result.ok ? `TMDB id set: ${tmdbId.describe()}` : String(result.error || "Invalid TMDB id."));
+   return "";
+ }, { desc:"Pin a TMDB/IMDb id for the current video's info card", usage:"!set <tmdb id | tv:<id> | tt…>" });
+
   addCommand("time", async () => {
     const sg = await BTFW.init("feature:syncGuard");
     const seconds = await sg.getPlayerTime();

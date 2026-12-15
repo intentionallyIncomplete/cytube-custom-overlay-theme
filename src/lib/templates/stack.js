@@ -41,6 +41,24 @@ export function addMediaPanelHtml() {
           </header>
           <div class="btfw-addmedia-panel__body">
             <div class="btfw-addmedia-views"></div>
+            <div class="btfw-addmedia-idrow" data-btfw-tmdbid-row>
+              <label class="btfw-addmedia-idrow__label" for="btfw-addmedia-tmdbid">TMDB id</label>
+              <input
+                id="btfw-addmedia-tmdbid"
+                class="btfw-addmedia-idrow__input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="603  ·  tv:1399  ·  tt0133093"
+                aria-describedby="btfw-addmedia-tmdbid-state"
+              />
+              <button type="button" class="btfw-addmedia-idrow__clear" hidden>Clear</button>
+              <span
+                class="btfw-addmedia-idrow__state"
+                id="btfw-addmedia-tmdbid-state"
+                aria-live="polite"
+              ></span>
+            </div>
             <p class="btfw-addmedia-help">Queue media by URL or browse your library without leaving the playlist.</p>
           </div>
         </div>

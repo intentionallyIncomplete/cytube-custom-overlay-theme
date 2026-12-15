@@ -86,6 +86,7 @@ const bundles = [
       "src/modules/util-dirty-apply.js",
       "src/modules/util-motion.js",
       "src/modules/util-tmdb-proxy.js",
+      "src/modules/util-tmdb-id.ts",
       "src/modules/feature-style-core.js",
       "src/modules/feature-theme-mode.js",
       "src/modules/feature-layout.js"
