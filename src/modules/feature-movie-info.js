@@ -1,5 +1,6 @@
 import { waitForCondition } from "../lib/dom-wait.js";
 import { isMovieInfoEnabled, onMovieInfoChanged } from "../lib/movie-info-pref";
+import { parseEpisodeMarker, stripEpisodeMarker } from "../lib/tmdb-id.js";
 
 /* BTFW – feature:movie-info */
 BTFW.define("feature:movie-info", ["util:tmdb-proxy", "util:tmdb-id"], async ({ init }) => {
@@ -414,11 +415,76 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy", "util:tmdb-id"], async ({ 
     if (!tmdb.isAvailable()) {
       throw new Error(tmdb.MISSING_PROXY_MSG);
     }
+    const pinned = tmdbId.getRef();
+    // A TV episode is identified by (series, season, episode) — TMDB has no
+    // query-by-episode-id endpoint. The selector comes from a pinned ref or from
+    // an SxxExx marker in the custom title; either way it short-circuits the
+    // movie branches, which could only ever match the wrong film.
+    const episode = pinned?.episode || parseEpisodeMarker(movieTitle);
+    if (episode) {
+      const byEpisode = await fetchEpisode(movieTitle, episode, pinned);
+      return byEpisode || emptyMovieInfo(movieTitle);
+    }
     const byTitle = await searchTmdbByTitle(movieTitle);
     if (byTitle) return byTitle;
     const byRef = await lookupPinnedRef(movieTitle);
     if (byRef) return byRef;
     return emptyMovieInfo(movieTitle);
+  }
+
+  function episodeMovieFromRecord(record, movieTitle, episode) {
+    const marker = `S${String(episode.season).padStart(2, "0")}E${String(episode.episode).padStart(2, "0")}`;
+    const still = record.still_path ? `https://image.tmdb.org/t/p/w780${record.still_path}` : null;
+    return {
+      title: movieTitle,
+      episodeLabel: record.name ? `${marker} · ${record.name}` : marker,
+      backdrop: still,
+      poster: record.still_path ? `https://image.tmdb.org/t/p/w500${record.still_path}` : null,
+      summary: record.overview || "",
+      rating: record.vote_average || 0,
+      releaseDate: record.air_date || "",
+      voteCount: record.vote_count || 0
+    };
+  }
+
+  // Series id for an episode lookup: a pinned series ref if there is one,
+  // otherwise the top hit from a TV title search.
+  async function resolveSeriesId(ref) {
+    if (ref && ref.mediaType === "tv") {
+      if (ref.kind === "tmdb") return ref.id;
+      const found = await tmdb.tmdbFetch(`find/${encodeURIComponent(ref.id)}`, {
+        external_source: "imdb_id",
+        language: "en-US",
+      });
+      return ((found?.tv_results || [])[0] || null)?.id ?? null;
+    }
+    return null;
+  }
+
+  async function searchSeriesId(movieTitle) {
+    const clean = cleanMovieTitle(stripEpisodeMarker(movieTitle));
+    if (!clean) return null;
+    const data = await tmdb.tmdbFetch("search/tv", {
+      query: clean,
+      language: "en-US",
+    });
+    return (data?.results || [])[0]?.id ?? null;
+  }
+
+  async function fetchEpisode(movieTitle, episode, ref) {
+    try {
+      const seriesId = (await resolveSeriesId(ref)) || (await searchSeriesId(movieTitle));
+      if (!seriesId) return null;
+      const record = await tmdb.tmdbFetch(
+        `tv/${encodeURIComponent(seriesId)}/season/${episode.season}/episode/${episode.episode}`,
+        { language: "en-US" }
+      );
+      if (!record || record.success === false || !record.id) return null;
+      return episodeMovieFromRecord(record, movieTitle, episode);
+    } catch (error) {
+      console.warn("[movie-info] Episode lookup failed:", error);
+      return null;
+    }
   }
 
   function showLoadingState() {
@@ -502,6 +568,12 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy", "util:tmdb-id"], async ({ 
     titleEl.textContent = movie.title;
     titleEl.className = "btfw-movie-title";
     detailsDiv.appendChild(titleEl);
+    if (movie.episodeLabel) {
+      const episodeEl = document.createElement("div");
+      episodeEl.className = "btfw-movie-episode";
+      episodeEl.textContent = movie.episodeLabel;
+      detailsDiv.appendChild(episodeEl);
+    }
     if (CONFIG.SHOW_SUMMARY && movie.summary) {
       const summaryEl = document.createElement("p");
       summaryEl.textContent = movie.summary;
@@ -689,6 +761,14 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy", "util:tmdb-id"], async ({ 
         -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
         overflow: hidden;
+      }
+      .btfw-movie-episode {
+        color: #cfcfcf;
+        font-size: 0.78em;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        margin: -6px 0 0;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
       }
       .btfw-movie-rating {
         position: sticky;

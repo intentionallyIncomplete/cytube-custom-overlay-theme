@@ -14,6 +14,7 @@ export const BOOT_DOM = [
   "feature:nowplaying",
   "feature:playlistPerformance",
   "feature:playlist-tools",
+  "feature:addmedia-hint",
   "feature:subtitle-bundle",
   "feature:audio",
   "feature:movie-info",

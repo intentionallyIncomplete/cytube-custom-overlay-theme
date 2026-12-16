@@ -6,6 +6,9 @@ import {
   describeTmdbRef,
   tmdbRefPath,
   pickFindResult,
+  parseEpisodeMarker,
+  stripEpisodeMarker,
+  formatEpisodeMarker,
 } from "../../src/lib/tmdb-id.js";
 
 describe("parseTmdbRef — bare and prefixed ids", () => {
@@ -107,5 +110,85 @@ describe("pickFindResult", () => {
   it("returns null when nothing matched", () => {
     expect(pickFindResult({})).toBeNull();
     expect(pickFindResult(null)).toBeNull();
+  });
+});
+
+describe("episode markers", () => {
+  it("reads SxxExx in its common spellings", () => {
+    for (const input of ["Castle S07E01", "castle s7e1", "Castle S07.E01", "Castle S07-E01", "Castle S07 E01"]) {
+      expect(parseEpisodeMarker(input)).toEqual({ season: 7, episode: 1 });
+    }
+  });
+
+  it("reads the NxNN shape", () => {
+    expect(parseEpisodeMarker("Castle 7x01")).toEqual({ season: 7, episode: 1 });
+  });
+
+  it("does not invent an episode for a plain title", () => {
+    expect(parseEpisodeMarker("The Matrix (1999)")).toBeNull();
+    expect(parseEpisodeMarker("Se7en")).toBeNull();
+    expect(parseEpisodeMarker("")).toBeNull();
+  });
+
+  it("strips the marker and the separators around it", () => {
+    expect(stripEpisodeMarker("Castle S07E01")).toBe("Castle");
+    expect(stripEpisodeMarker("Castle - S07E01")).toBe("Castle");
+    expect(stripEpisodeMarker("Castle 7x01")).toBe("Castle");
+    expect(stripEpisodeMarker("The Matrix (1999)")).toBe("The Matrix (1999)");
+  });
+
+  it("formats with zero padding", () => {
+    expect(formatEpisodeMarker({ season: 7, episode: 1 })).toBe("S07E01");
+    expect(formatEpisodeMarker({ season: 12, episode: 130 })).toBe("S12E130");
+  });
+});
+
+describe("parseTmdbRef — episode refs", () => {
+  it("attaches an SxxExx selector to a series id and forces tv", () => {
+    expect(parseTmdbRef("tv:1419 S07E01")).toEqual({
+      kind: "tmdb",
+      mediaType: "tv",
+      id: "1419",
+      episode: { season: 7, episode: 1 },
+    });
+  });
+
+  it("treats a bare id with an episode as a series", () => {
+    expect(parseTmdbRef("1419 s7e1")).toEqual({
+      kind: "tmdb",
+      mediaType: "tv",
+      id: "1419",
+      episode: { season: 7, episode: 1 },
+    });
+  });
+
+  it("attaches the selector to an IMDb ref", () => {
+    expect(parseTmdbRef("tt0903747 S05E14")).toEqual({
+      kind: "imdb",
+      mediaType: "tv",
+      id: "tt0903747",
+      episode: { season: 5, episode: 14 },
+    });
+  });
+
+  it("keeps plain series refs free of an episode", () => {
+    expect(parseTmdbRef("tv:1399")?.episode).toBeUndefined();
+  });
+
+  it("round-trips episode refs through format", () => {
+    const ref = parseTmdbRef("tv:1419 s7e1");
+    expect(formatTmdbRef(ref)).toBe("tv:1419 S07E01");
+    expect(describeTmdbRef(ref)).toBe("tv 1419 S07E01");
+  });
+});
+
+describe("tmdbRefPath — episodes", () => {
+  it("builds the season/episode path for a series ref", () => {
+    expect(tmdbRefPath(parseTmdbRef("tv:1419 S07E01")!)).toBe("tv/1419/season/7/episode/1");
+  });
+
+  it("still routes series-only and movie refs unchanged", () => {
+    expect(tmdbRefPath(parseTmdbRef("tv:1419")!)).toBe("tv/1419");
+    expect(tmdbRefPath(parseTmdbRef("603")!)).toBe("movie/603");
   });
 });
