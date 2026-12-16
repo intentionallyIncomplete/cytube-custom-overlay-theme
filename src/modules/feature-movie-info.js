@@ -1,9 +1,11 @@
 import { waitForCondition } from "../lib/dom-wait.js";
 import { isMovieInfoEnabled, onMovieInfoChanged } from "../lib/movie-info-pref";
+import { parseEpisodeMarker, stripEpisodeMarker } from "../lib/tmdb-id.js";
 
 /* BTFW – feature:movie-info */
-BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
+BTFW.define("feature:movie-info", ["util:tmdb-proxy", "util:tmdb-id"], async ({ init }) => {
   const tmdb = await init("util:tmdb-proxy");
+  const tmdbId = await init("util:tmdb-id");
   const MODULE_ID = "movie-info";
   const CONFIG = {
     CONTAINER_ID: "btfw-movie-header",
@@ -149,6 +151,7 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
   function setupEventListeners() {
     setupHoverEffects();
     bindSocketListener();
+    bindTmdbIdListener();
     const onResize = debounce(handleResize, 250);
     window.addEventListener("resize", onResize);
     registerCleanup(() => window.removeEventListener("resize", onResize));
@@ -196,6 +199,17 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
       header.removeEventListener("mouseenter", onEnter);
       header.removeEventListener("mouseleave", onLeave);
     });
+  }
+
+  function bindTmdbIdListener() {
+    // Setting or clearing the id must take effect on the video already on
+    // screen, not only on the next changeMedia.
+    const reload = () => {
+      if (!state.isInitialized || !state.currentTitle) return;
+      loadTitle(state.currentTitle);
+    };
+    document.addEventListener(tmdbId.CHANGE_EVENT, reload);
+    registerCleanup(() => document.removeEventListener(tmdbId.CHANGE_EVENT, reload));
   }
 
   function bindSocketListener() {
@@ -294,10 +308,14 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
       return;
     }
     state.currentTitle = newTitle;
+    await loadTitle(newTitle);
+  }
+
+  async function loadTitle(title) {
     const requestId = ++fetchToken;
     showLoadingState();
     try {
-      const movieInfo = await fetchMovieInfo(newTitle);
+      const movieInfo = await fetchMovieInfo(title);
       if (requestId !== fetchToken) return;
       displayMovieInfo(movieInfo);
     } catch (error) {
@@ -319,10 +337,33 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
     return cleanTitle.replace(/\s{2,}/g, " ").trim();
   }
 
-  async function fetchMovieInfo(movieTitle) {
-    if (!tmdb.isAvailable()) {
-      throw new Error(tmdb.MISSING_PROXY_MSG);
-    }
+  function movieFromTmdbRecord(record, movieTitle) {
+    return {
+      title: movieTitle,
+      backdrop: record.backdrop_path ? `https://image.tmdb.org/t/p/w1280${record.backdrop_path}` : null,
+      poster: record.poster_path ? `https://image.tmdb.org/t/p/w500${record.poster_path}` : null,
+      summary: record.overview || "",
+      rating: record.vote_average || 0,
+      releaseDate: record.release_date || record.first_air_date || "",
+      voteCount: record.vote_count || 0
+    };
+  }
+
+  function emptyMovieInfo(movieTitle) {
+    return {
+      title: movieTitle,
+      backdrop: null,
+      poster: null,
+      summary: "",
+      rating: 0,
+      releaseDate: "",
+      voteCount: 0
+    };
+  }
+
+  // Branch 1 — title search, top hit wins. Unchanged behaviour for every title
+  // TMDB can match by string.
+  async function searchTmdbByTitle(movieTitle) {
     let match = movieTitle.match(/(.+)\s*\((\d{4})\)/);
     let title = match ? match[1].trim() : movieTitle;
     let year = match ? match[2] : "";
@@ -339,26 +380,111 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
       year,
     });
     if (data?.results?.length > 0) {
-      const movie = data.results[0];
-      return {
-        title: movieTitle,
-        backdrop: movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null,
-        poster: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : null,
-        summary: movie.overview || "",
-        rating: movie.vote_average || 0,
-        releaseDate: movie.release_date || "",
-        voteCount: movie.vote_count || 0
-      };
+      return movieFromTmdbRecord(data.results[0], movieTitle);
     }
+    return null;
+  }
+
+  // Branch 2 — id fallback, only reached when branch 1 found nothing. A pinned
+  // ref names the exact record, so no ranking guess is involved.
+  async function lookupPinnedRef(movieTitle) {
+    const ref = tmdbId.getRef();
+    if (!ref) return null;
+    try {
+      let record = null;
+      if (ref.kind === "imdb") {
+        const found = await tmdb.tmdbFetch(`find/${encodeURIComponent(ref.id)}`, {
+          external_source: "imdb_id",
+          language: "en-US",
+        });
+        record = (found?.movie_results || [])[0] || (found?.tv_results || [])[0] || null;
+      } else {
+        record = await tmdb.tmdbFetch(`${ref.mediaType}/${encodeURIComponent(ref.id)}`, {
+          language: "en-US",
+        });
+      }
+      if (!record || record.success === false) return null;
+      return movieFromTmdbRecord(record, movieTitle);
+    } catch (error) {
+      console.warn("[movie-info] Pinned TMDB ref lookup failed:", error);
+      return null;
+    }
+  }
+
+  async function fetchMovieInfo(movieTitle) {
+    if (!tmdb.isAvailable()) {
+      throw new Error(tmdb.MISSING_PROXY_MSG);
+    }
+    const pinned = tmdbId.getRef();
+    // A TV episode is identified by (series, season, episode) — TMDB has no
+    // query-by-episode-id endpoint. The selector comes from a pinned ref or from
+    // an SxxExx marker in the custom title; either way it short-circuits the
+    // movie branches, which could only ever match the wrong film.
+    const episode = pinned?.episode || parseEpisodeMarker(movieTitle);
+    if (episode) {
+      const byEpisode = await fetchEpisode(movieTitle, episode, pinned);
+      return byEpisode || emptyMovieInfo(movieTitle);
+    }
+    const byTitle = await searchTmdbByTitle(movieTitle);
+    if (byTitle) return byTitle;
+    const byRef = await lookupPinnedRef(movieTitle);
+    if (byRef) return byRef;
+    return emptyMovieInfo(movieTitle);
+  }
+
+  function episodeMovieFromRecord(record, movieTitle, episode) {
+    const marker = `S${String(episode.season).padStart(2, "0")}E${String(episode.episode).padStart(2, "0")}`;
+    const still = record.still_path ? `https://image.tmdb.org/t/p/w780${record.still_path}` : null;
     return {
       title: movieTitle,
-      backdrop: null,
-      poster: null,
-      summary: "",
-      rating: 0,
-      releaseDate: "",
-      voteCount: 0
+      episodeLabel: record.name ? `${marker} · ${record.name}` : marker,
+      backdrop: still,
+      poster: record.still_path ? `https://image.tmdb.org/t/p/w500${record.still_path}` : null,
+      summary: record.overview || "",
+      rating: record.vote_average || 0,
+      releaseDate: record.air_date || "",
+      voteCount: record.vote_count || 0
     };
+  }
+
+  // Series id for an episode lookup: a pinned series ref if there is one,
+  // otherwise the top hit from a TV title search.
+  async function resolveSeriesId(ref) {
+    if (ref && ref.mediaType === "tv") {
+      if (ref.kind === "tmdb") return ref.id;
+      const found = await tmdb.tmdbFetch(`find/${encodeURIComponent(ref.id)}`, {
+        external_source: "imdb_id",
+        language: "en-US",
+      });
+      return ((found?.tv_results || [])[0] || null)?.id ?? null;
+    }
+    return null;
+  }
+
+  async function searchSeriesId(movieTitle) {
+    const clean = cleanMovieTitle(stripEpisodeMarker(movieTitle));
+    if (!clean) return null;
+    const data = await tmdb.tmdbFetch("search/tv", {
+      query: clean,
+      language: "en-US",
+    });
+    return (data?.results || [])[0]?.id ?? null;
+  }
+
+  async function fetchEpisode(movieTitle, episode, ref) {
+    try {
+      const seriesId = (await resolveSeriesId(ref)) || (await searchSeriesId(movieTitle));
+      if (!seriesId) return null;
+      const record = await tmdb.tmdbFetch(
+        `tv/${encodeURIComponent(seriesId)}/season/${episode.season}/episode/${episode.episode}`,
+        { language: "en-US" }
+      );
+      if (!record || record.success === false || !record.id) return null;
+      return episodeMovieFromRecord(record, movieTitle, episode);
+    } catch (error) {
+      console.warn("[movie-info] Episode lookup failed:", error);
+      return null;
+    }
   }
 
   function showLoadingState() {
@@ -442,6 +568,12 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
     titleEl.textContent = movie.title;
     titleEl.className = "btfw-movie-title";
     detailsDiv.appendChild(titleEl);
+    if (movie.episodeLabel) {
+      const episodeEl = document.createElement("div");
+      episodeEl.className = "btfw-movie-episode";
+      episodeEl.textContent = movie.episodeLabel;
+      detailsDiv.appendChild(episodeEl);
+    }
     if (CONFIG.SHOW_SUMMARY && movie.summary) {
       const summaryEl = document.createElement("p");
       summaryEl.textContent = movie.summary;
@@ -629,6 +761,14 @@ BTFW.define("feature:movie-info", ["util:tmdb-proxy"], async ({ init }) => {
         -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
         overflow: hidden;
+      }
+      .btfw-movie-episode {
+        color: #cfcfcf;
+        font-size: 0.78em;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        margin: -6px 0 0;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
       }
       .btfw-movie-rating {
         position: sticky;

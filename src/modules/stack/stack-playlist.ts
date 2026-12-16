@@ -56,6 +56,89 @@ const ADD_MEDIA_SECTIONS = [
   { id: "searchcontrol", title: "Library & YouTube" }
 ];
 
+/**
+ * The TMDB id row sits outside the tab views, so it applies to every way of
+ * entering media, not just one tab. It reads and writes `util:tmdb-id`; the
+ * movie-info header consumes the same ref when its title lookup misses.
+ */
+interface TmdbIdApi {
+  set(input: unknown, meta?: { title?: string }): { ok: boolean; error?: string };
+  clear(): void;
+  getRef(): { kind: string; mediaType: string; id: string } | null;
+  format(ref: { kind: string; mediaType: string; id: string } | null | undefined): string;
+  describe(): string;
+  CHANGE_EVENT: string;
+}
+
+function currentPlaybackTitle(): string {
+  try {
+    return (document.querySelector("#currenttitle")?.textContent || "").trim();
+  } catch (_) {
+    return "";
+  }
+}
+
+async function wireTmdbIdRow(panel: HTMLElement): Promise<void> {
+  const row = panel.querySelector<HTMLElement>(".btfw-addmedia-idrow");
+  if (!row || row.dataset.btfwWired === "1") return;
+
+  let api: TmdbIdApi | null = null;
+  try {
+    api = (await window.BTFW.init("util:tmdb-id")) as TmdbIdApi;
+  } catch (_) {
+    row.hidden = true;
+    return;
+  }
+
+  const input = row.querySelector<HTMLInputElement>(".btfw-addmedia-idrow__input");
+  const clearBtn = row.querySelector<HTMLButtonElement>(".btfw-addmedia-idrow__clear");
+  const stateEl = row.querySelector<HTMLElement>(".btfw-addmedia-idrow__state");
+  if (!input || !clearBtn || !stateEl) return;
+
+  row.dataset.btfwWired = "1";
+
+  const sync = (errorMessage = "") => {
+    const ref = api!.getRef();
+    // Keep whatever the user typed when it was rejected, so they can fix it.
+    if (!errorMessage && document.activeElement !== input) {
+      input.value = ref ? api!.format(ref) : "";
+    }
+    row.classList.toggle("is-invalid", Boolean(errorMessage));
+    clearBtn.hidden = !ref;
+    stateEl.textContent = errorMessage || (ref ? "pinned" : "optional");
+  };
+
+  input.addEventListener("change", () => {
+    const value = input.value.trim();
+    if (!value) {
+      api!.clear();
+      sync();
+      return;
+    }
+    const result = api!.set(value, { title: currentPlaybackTitle() });
+    if (!result.ok) {
+      sync(result.error || "Not a TMDB or IMDb id");
+      return;
+    }
+    sync();
+  });
+
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      input.blur();
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    api!.clear();
+    sync();
+  });
+
+  document.addEventListener(api!.CHANGE_EVENT, () => sync());
+  sync();
+}
+
 export function createStackPlaylist(ctx: StackPlaylistContext): StackPlaylistDomain {
   const { tpl } = ctx;
 
@@ -178,6 +261,7 @@ export function createStackPlaylist(ctx: StackPlaylistContext): StackPlaylistDom
     }
 
     setActive(panel.dataset.active || defaultSection.id);
+    void wireTmdbIdRow(panel);
 
     panel._btfwToggle = toggle;
     panel._btfwSetActive = setActive;
