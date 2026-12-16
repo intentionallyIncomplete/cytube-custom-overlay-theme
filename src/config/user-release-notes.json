@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "version": "1.34.1",
+      "date": "2026-12-14",
+      "summary": "The palette swatches in Theme settings are visible again.",
+      "categories": {
+        "bugFixes": [
+          "Theme settings: the six colour swatches on the General tab were laid out about a pixel wide, so you could not see or click a colour. Each swatch now shows its colour at full width under its label."
+        ]
+      },
+      "highlights": [
+        "Pick palette colours again in Theme settings > General."
+      ]
+    },
+    {
       "version": "1.34.0",
       "date": "2026-11-06",
       "summary": "!summary and !cast look up a movie or show by its TMDB id, and !summary posts the poster card.",

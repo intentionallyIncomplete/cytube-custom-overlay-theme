@@ -406,6 +406,37 @@
   cursor: pointer;
 }
 
+/* Palette card: the shared label|control row reserves 120px for the label, and
+   the palette column is only ~133px wide, so the swatch was laid out 1px wide
+   and the colour was invisible. Stack label over swatch instead — the swatch
+   gets the full cell width and the label stays readable. */
+#btfw-theme-modal .btfw-ts-color-grid .btfw-ts-control--color{
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 4px;
+  padding: var(--btfw-space-1) 0;
+}
+
+#btfw-theme-modal .btfw-ts-color-grid .btfw-ts-control--color .btfw-input__label{
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+#btfw-theme-modal .btfw-ts-color-grid .btfw-ts-control--color input[type="color"]{
+  min-width: 44px;
+  height: 30px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 22%, transparent 78%);
+  border-radius: var(--btfw-radius-md);
+}
+
+/* A near-black swatch needs an edge to read as a swatch rather than an empty box. */
+#btfw-theme-modal .btfw-ts-color-grid .btfw-ts-control--color input[type="color"]:hover,
+#btfw-theme-modal .btfw-ts-color-grid .btfw-ts-control--color input[type="color"]:focus-visible{
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 60%, transparent 40%);
+  outline: none;
+}
+
 #btfw-theme-modal .btfw-user-preset-actions{
   display: flex;
   flex-wrap: wrap;
