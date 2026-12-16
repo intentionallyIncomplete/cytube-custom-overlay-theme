@@ -186,12 +186,12 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 84px;
-  height: 84px;
-  border-radius: 22px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--btfw-radius-lg);
   background: color-mix(in srgb, var(--btfw-color-bg) 30%, black 70%);
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 26%, transparent 74%);
-  box-shadow: 0 16px 34px color-mix(in srgb, var(--btfw-color-bg) 56%, transparent 44%), 0 6px 16px color-mix(in srgb, black 20%, transparent 80%);
+  box-shadow: var(--btfw-elevation);
   display: grid;
   place-items: center;
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
@@ -216,13 +216,13 @@
 
 #videowrap .video-js.btfw-videojs-themed .vjs-control-bar {
   position: absolute;
-  inset-inline: clamp(12px, 4vw, 26px);
-  bottom: clamp(12px, 3vw, 28px);
+  inset-inline: clamp(8px, 2vw, 14px);
+  bottom: clamp(8px, 2vw, 14px);
   display: flex;
   align-items: center;
-  gap: clamp(10px, 2.5vw, 18px);
-  padding: clamp(10px, 1.6vw, 16px) clamp(14px, 2.6vw, 20px);
-  border-radius: clamp(14px, 2vw, 18px);
+  gap: clamp(6px, 1.4vw, 10px);
+  padding: clamp(6px, 1.2vw, 10px) clamp(8px, 1.8vw, 12px);
+  border-radius: var(--btfw-radius-md);
   background: linear-gradient(135deg, color-mix(in srgb, var(--btfw-vjs-surface) 86%, transparent 14%), color-mix(in srgb, var(--btfw-vjs-surface-strong) 92%, transparent 8%));
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 26%, transparent 74%);
   will-change: opacity, transform;
@@ -250,14 +250,14 @@
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-control:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--btfw-color-accent) 56%, transparent 44%);
+  outline: 2px solid color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   outline-offset: 4px;
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-button {
-  width: clamp(34px, 4.6vw, 40px);
-  height: clamp(34px, 4.6vw, 40px);
-  border-radius: 12px;
+  width: clamp(28px, 4vw, 32px);
+  height: clamp(28px, 4vw, 32px);
+  border-radius: var(--btfw-radius-md);
   background: color-mix(in srgb, var(--btfw-vjs-surface-strong) 86%, transparent 14%);
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
   display: inline-flex;
@@ -280,12 +280,12 @@
   background: linear-gradient(145deg, color-mix(in srgb, var(--btfw-color-accent) 92%, white 8%), color-mix(in srgb, var(--btfw-color-accent) 58%, transparent 42%));
   border: 0;
   color: color-mix(in srgb, var(--btfw-color-text) 98%, white 2%);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%), 0 6px 16px color-mix(in srgb, black 22%, transparent 78%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-play-control:hover {
   transform: translateY(-1px);
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--btfw-color-accent) 44%, transparent 56%), 0 8px 18px color-mix(in srgb, black 26%, transparent 74%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-current-time,
@@ -324,7 +324,7 @@
 #videowrap .video-js.btfw-videojs-themed .vjs-play-progress {
   background: linear-gradient(90deg, color-mix(in srgb, var(--btfw-color-accent) 96%, white 4%), color-mix(in srgb, var(--btfw-color-accent) 64%, transparent 36%));
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btfw-color-accent) 42%, transparent 58%), 0 0 14px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-load-progress {
@@ -360,12 +360,12 @@
   transform: translate(-50%, -50%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--btfw-color-accent) 94%, white 6%);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--btfw-color-accent) 42%, transparent 58%);
+  box-shadow: var(--btfw-elevation);
   transition: box-shadow 0.16s ease;
 }
 
 #videowrap .video-js.btfw-videojs-themed .vjs-progress-control:hover .vjs-progress-holder .vjs-slider-bar::after {
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--btfw-color-accent) 52%, transparent 48%);
+  box-shadow: var(--btfw-elevation);
 }
 
 #videowrap .video-js.btfw-vjs-enhanced {
@@ -467,7 +467,7 @@
   transform: translate(50%, -50%);
   border-radius: 999px;
   background: color-mix(in srgb, var(--btfw-color-accent) 94%, white 6%);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--btfw-color-accent) 45%, transparent 55%), 0 0 0 2px color-mix(in srgb, var(--btfw-vjs-surface-strong) 80%, transparent 20%);
+  box-shadow: var(--btfw-elevation);
   pointer-events: none;
 }
 
@@ -520,8 +520,8 @@
   height: 24px;
   transform: translate(50%, -50%);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--btfw-color-accent) 94%, white 6%);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--btfw-color-accent) 45%, transparent 55%), 0 0 0 2px color-mix(in srgb, var(--btfw-vjs-surface-strong) 80%, transparent 20%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, white 84%);
+  box-shadow: var(--btfw-elevation);
   pointer-events: none;
 }
 
@@ -542,7 +542,7 @@
 #videowrap .video-js.btfw-videojs-themed .vjs-menu-button-popup .vjs-menu-item.vjs-selected,
 #videowrap .video-js.btfw-videojs-themed .vjs-menu-button-popup .vjs-menu-item:focus,
 #videowrap .video-js.btfw-videojs-themed .vjs-menu-button-popup .vjs-menu-item:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
   color: var(--btfw-vjs-text-strong);
 }
 
@@ -569,8 +569,8 @@
   height: 8px;
   margin-right: 8px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--btfw-color-accent) 78%, transparent 22%);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--btfw-color-accent) 22%, transparent 78%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
+  box-shadow: none;
 }
 
 @media (max-width: 720px) {
@@ -669,10 +669,24 @@
   font-weight: 500;
 }
 
+/* Playlist host containers: CyTube ships these with no class, so tag them at runtime */
+.btfw-playlist-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--btfw-space-2);
+  min-width: 0;
+}
+
+.btfw-playlist-row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 #queue li.queue_entry .btn-group .btn:hover,
 .queue_entry .btn-group .btn:hover {
-  background: var(--btfw-color-accent);
-  color: var(--btfw-color-on-accent) !important;
+  background: var(--btfw-state-selected);
+  color: var(--btfw-color-text) !important;
 }
 
 #queue li.queue_entry .qe_clear,
@@ -697,28 +711,31 @@
     box-shadow: 0 26px 48px color-mix(in srgb, var(--btfw-color-bg) 46%, transparent 54%);
   }
 }
+#btfw-stack #queue li.queue_entry.queue_active,
+#btfw-stack #queue li.queue_entry.playing,
 #queue li.queue_entry.queue_active,
 #queue li.queue_entry.playing,
 #queue li.queue_active,
 .queue_entry.queue_active,
 .queue_entry.playing {
-  background: var(--btfw-color-accent) !important;
-  border-color: var(--btfw-color-accent) !important;
-  color: var(--btfw-color-on-accent);
+  background: var(--btfw-state-selected) !important;
+  border-color: transparent !important;
+  box-shadow: inset 2px 0 0 0 var(--btfw-state-rail);
+  color: var(--btfw-color-text);
 }
 
 #queue li.queue_entry.queue_active .qe_title,
 #queue li.queue_entry.playing .qe_title,
 .queue_entry.queue_active .qe_title,
 .queue_entry.playing .qe_title {
-  color: var(--btfw-color-on-accent);
+  color: var(--btfw-color-text);
 }
 
 #queue li.queue_entry.queue_active .qe_time,
 #queue li.queue_entry.playing .qe_time,
 .queue_entry.queue_active .qe_time,
 .queue_entry.playing .qe_time {
-  color: var(--btfw-color-on-accent) !important;
+  color: var(--btfw-color-text-soft) !important;
 }
 
 #queue li.queue_entry.is-temp,
@@ -737,29 +754,31 @@
   }
 }
 #btfw-addmedia-btn {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--btfw-color-accent) 74%, transparent 26%), color-mix(in srgb, var(--btfw-color-accent) 58%, var(--btfw-color-panel) 42%)) !important;
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 66%, transparent 34%) !important;
-  color: var(--btfw-color-on-accent) !important;
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--btfw-color-accent) 36%, transparent 64%), 0 4px 12px color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, var(--btfw-color-surface) 84%) !important;
+  border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
+  color: var(--btfw-color-text) !important;
+  box-shadow: none;
   text-transform: none;
   letter-spacing: 0.02em;
 }
 
 #btfw-addmedia-btn .fa {
-  margin-right: 6px;
+  margin-right: 0;
 }
 
 #btfw-addmedia-btn:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--btfw-color-accent) 24%, var(--btfw-color-surface) 76%) !important;
+  transform: none;
 }
 
 #btfw-addmedia-btn:active {
-  transform: translateY(0);
+  transform: none;
 }
 
 #btfw-addmedia-btn[aria-expanded=true] {
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--btfw-color-accent) 42%, transparent 58%);
+  background: var(--btfw-state-selected) !important;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 60%, transparent 40%) !important;
+  box-shadow: none;
 }
 
 .btfw-addmedia-panel {
@@ -814,14 +833,14 @@
 .btfw-addmedia-tab:hover {
   color: var(--btfw-color-text);
   border-color: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--btfw-color-accent) 18%, transparent 82%);
+  box-shadow: var(--btfw-elevation);
 }
 
 .btfw-addmedia-tab.is-active {
   background: linear-gradient(135deg, color-mix(in srgb, var(--btfw-color-accent) 36%, transparent 64%), color-mix(in srgb, var(--btfw-color-accent) 26%, var(--btfw-color-panel) 74%));
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 46%, transparent 54%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
   color: var(--btfw-color-on-accent);
-  box-shadow: 0 14px 32px color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%);
+  box-shadow: var(--btfw-elevation);
 }
 
 .btfw-addmedia-close {
@@ -839,7 +858,7 @@
 }
 
 .btfw-addmedia-close:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
   color: var(--btfw-color-on-accent);
 }
 
@@ -862,8 +881,111 @@
   display: block;
 }
 
+/* TMDB id row — applies to every add-media tab, sits under the views. */
+.btfw-addmedia-idrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  row-gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--btfw-color-text) 12%, transparent 88%);
+}
+
+.btfw-addmedia-idrow__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow__input {
+  flex: 1 1 170px;
+  min-width: 0;
+  border-radius: var(--btfw-radius-md);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  background: color-mix(in srgb, var(--btfw-color-surface) 92%, transparent 8%);
+  color: var(--btfw-color-text);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.btfw-addmedia-idrow__input::placeholder {
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow__input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 55%, transparent 45%);
+}
+
+.btfw-addmedia-idrow.is-invalid .btfw-addmedia-idrow__input {
+  border-color: color-mix(in srgb, #d9534f 60%, transparent 40%);
+}
+
+.btfw-addmedia-idrow__clear {
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  border-radius: var(--btfw-radius);
+  background: transparent;
+  color: var(--btfw-color-text-soft);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.btfw-addmedia-idrow__clear:hover {
+  background: var(--btfw-state-hover, color-mix(in srgb, var(--btfw-color-accent) 7%, transparent 93%));
+  color: var(--btfw-color-text);
+}
+
+.btfw-addmedia-idrow__state {
+  font-size: 0.75rem;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow.is-invalid .btfw-addmedia-idrow__state {
+  color: color-mix(in srgb, #d9534f 85%, var(--btfw-color-text) 15%);
+}
+
 .btfw-addmedia-panel .vertical-spacer {
   height: 8px;
+}
+
+/* Custom media hint — CyTube's #customembed is the only add-media path with no
+   upstream metadata, so it is the only place the title formats are documented. */
+.btfw-custommedia-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 2px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-custommedia-hint__row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.btfw-custommedia-hint__row strong {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  color: var(--btfw-color-text-soft);
+}
+
+.btfw-custommedia-hint code {
+  border-radius: var(--btfw-radius);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 14%, transparent 86%);
+  background: color-mix(in srgb, var(--btfw-color-surface) 90%, transparent 10%);
+  color: var(--btfw-color-text);
+  font-size: 0.75rem;
+  padding: 1px 6px;
 }
 
 .btfw-addmedia-panel .input-group {
@@ -906,7 +1028,7 @@
   color: var(--btfw-color-on-accent) !important;
   font-weight: 600;
   padding: 10px 16px;
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--btfw-color-accent) 30%, transparent 70%);
+  box-shadow: var(--btfw-elevation);
   transition: transform 0.16s ease, filter 0.16s ease;
   white-space: nowrap;
 }
@@ -962,8 +1084,8 @@
 
 .btfw-addmedia-panel textarea.form-control:focus {
   outline: 0;
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 44%, transparent 56%);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--btfw-color-accent) 24%, transparent 76%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
+  box-shadow: none;
 }
 
 .btfw-addmedia-panel ul.videolist {
@@ -985,7 +1107,7 @@
 }
 
 .btfw-addmedia-panel ul.videolist li:hover {
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 42%, transparent 58%);
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%);
 }
 
 .btfw-addmedia-panel .btfw-addmedia-help {
@@ -1025,9 +1147,9 @@
 #videowrap .video-js .vjs-text-track-settings .vjs-modal-dialog-content {
   background: color-mix(in srgb, var(--btfw-color-surface) 96%, transparent 4%) !important;
   border: 1px solid color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%) !important;
-  border-radius: 18px !important;
-  padding: 24px !important;
-  box-shadow: 0 20px 48px color-mix(in srgb, var(--btfw-color-bg) 64%, transparent 36%), 0 8px 24px color-mix(in srgb, black 32%, transparent 68%) !important;
+  border-radius: var(--btfw-radius-lg) !important;
+  padding: var(--btfw-space-4) !important;
+  box-shadow: var(--btfw-overlay-shadow) !important;
   color: var(--btfw-color-text) !important;
 }
 
@@ -1083,13 +1205,13 @@
 }
 
 #videowrap .video-js .vjs-text-track-settings select:hover {
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 46%, transparent 54%) !important;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
 }
 
 #videowrap .video-js .vjs-text-track-settings select:focus {
   outline: none !important;
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 62%, transparent 38%) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--btfw-color-accent) 22%, transparent 78%) !important;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
+  box-shadow: none !important;
 }
 
 /* Opacity spans */
@@ -1122,8 +1244,8 @@
 }
 
 #videowrap .video-js .vjs-text-track-settings button:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 28%, transparent 72%) !important;
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 48%, transparent 52%) !important;
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%) !important;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 40%, transparent 60%) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -1131,12 +1253,12 @@
   background: linear-gradient(135deg, color-mix(in srgb, var(--btfw-color-accent) 92%, white 8%), color-mix(in srgb, var(--btfw-color-accent) 68%, transparent 32%)) !important;
   border: none !important;
   color: color-mix(in srgb, var(--btfw-color-text) 96%, white 4%) !important;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%) !important;
+  box-shadow: var(--btfw-elevation) !important;
 }
 
 #videowrap .video-js .vjs-text-track-settings .vjs-done-button:hover {
   filter: brightness(1.08) !important;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--btfw-color-accent) 42%, transparent 58%) !important;
+  box-shadow: var(--btfw-elevation) !important;
 }
 
 /* Close button */
@@ -1156,7 +1278,7 @@
 }
 
 #videowrap .video-js .vjs-text-track-settings .vjs-close-button:hover {
-  background: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%) !important;
+  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%) !important;
 }
 
 /* Modal description text */
