@@ -1,3 +1,10 @@
+# [1.34.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.33.0...v1.34.0) (2026-12-16)
+
+
+### Features
+
+* TMDB id fallback and TV episode lookup for movie info ([#267](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/267)) ([1936d36](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/1936d364f70cbc4932805001a3942e8b187239f8)), closes [#266](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/266) [#266](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/266)
+
 # [1.33.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.32.0...v1.33.0) (2026-11-06)
 
 
