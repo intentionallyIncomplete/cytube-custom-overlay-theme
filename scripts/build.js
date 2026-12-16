@@ -86,6 +86,7 @@ const bundles = [
       "src/modules/util-dirty-apply.js",
       "src/modules/util-motion.js",
       "src/modules/util-tmdb-proxy.js",
+      "src/modules/util-tmdb-id.ts",
       "src/modules/feature-style-core.js",
       "src/modules/feature-theme-mode.js",
       "src/modules/feature-layout.js"
@@ -131,6 +132,7 @@ const bundles = [
       "src/modules/feature-nowplaying.js",
       "src/modules/feature-playlist-performance.js",
       "src/modules/feature-playlist-tools.js",
+      "src/modules/feature-addmedia-hint.js",
       "src/modules/feature-subtitle-bundle.ts"
     ]
   },

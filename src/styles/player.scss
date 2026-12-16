@@ -920,8 +920,111 @@
   display: block;
 }
 
+/* TMDB id row — applies to every add-media tab, sits under the views. */
+.btfw-addmedia-idrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  row-gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--btfw-color-text) 12%, transparent 88%);
+}
+
+.btfw-addmedia-idrow__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow__input {
+  flex: 1 1 170px;
+  min-width: 0;
+  border-radius: var(--btfw-radius-md);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  background: color-mix(in srgb, var(--btfw-color-surface) 92%, transparent 8%);
+  color: var(--btfw-color-text);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.btfw-addmedia-idrow__input::placeholder {
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow__input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 55%, transparent 45%);
+}
+
+.btfw-addmedia-idrow.is-invalid .btfw-addmedia-idrow__input {
+  border-color: color-mix(in srgb, #d9534f 60%, transparent 40%);
+}
+
+.btfw-addmedia-idrow__clear {
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  border-radius: var(--btfw-radius);
+  background: transparent;
+  color: var(--btfw-color-text-soft);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.btfw-addmedia-idrow__clear:hover {
+  background: var(--btfw-state-hover, color-mix(in srgb, var(--btfw-color-accent) 7%, transparent 93%));
+  color: var(--btfw-color-text);
+}
+
+.btfw-addmedia-idrow__state {
+  font-size: 0.75rem;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-addmedia-idrow.is-invalid .btfw-addmedia-idrow__state {
+  color: color-mix(in srgb, #d9534f 85%, var(--btfw-color-text) 15%);
+}
+
 .btfw-addmedia-panel .vertical-spacer {
   height: 8px;
+}
+
+/* Custom media hint — CyTube's #customembed is the only add-media path with no
+   upstream metadata, so it is the only place the title formats are documented. */
+.btfw-custommedia-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 2px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--btfw-color-text-muted);
+}
+
+.btfw-custommedia-hint__row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.btfw-custommedia-hint__row strong {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  color: var(--btfw-color-text-soft);
+}
+
+.btfw-custommedia-hint code {
+  border-radius: var(--btfw-radius);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 14%, transparent 86%);
+  background: color-mix(in srgb, var(--btfw-color-surface) 90%, transparent 10%);
+  color: var(--btfw-color-text);
+  font-size: 0.75rem;
+  padding: 1px 6px;
 }
 
 .btfw-addmedia-panel .input-group {

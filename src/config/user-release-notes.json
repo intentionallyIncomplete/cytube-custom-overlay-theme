@@ -8,7 +8,9 @@
         "features": [
           "!summary <tmdb id> posts the movie card: poster, title, year, rating, and synopsis. Add tv for a show, as in !summary tv 1396.",
           "!cast <tmdb id> posts the top cast for that movie or show. A bare id is a movie; prefix it with tv for a show.",
-          "Request: each movie card and recent request shows its TMDB id. Click the id to copy it for !summary or !cast."
+          "Request: each movie card and recent request shows its TMDB id. Click the id to copy it for !summary or !cast.",
+          "Movie info: when a title lookup finds nothing, it falls back to a pinned id — 603, tv:1419, tt0133093, or a pasted TMDB/IMDb link. Pin one in Add media > TMDB id, or type !set 603 in chat.",
+          "Custom media: titles can name a TV episode — Castle S07E01 — and the header shows that episode's still, name and synopsis. The form is documented next to the title field."
         ]
       },
       "highlights": [
