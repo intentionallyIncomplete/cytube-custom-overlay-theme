@@ -3,14 +3,14 @@
     {
       "version": "1.34.1",
       "date": "2026-12-14",
-      "summary": "The palette swatches in Theme settings are visible again.",
+      "summary": "Theme settings is now a single, evenly spaced column — colours are visible and every field reads cleanly.",
       "categories": {
         "bugFixes": [
-          "Theme settings: the six colour swatches on the General tab were laid out about a pixel wide, so you could not see or click a colour. Each swatch now shows its colour at full width under its label."
+          "Theme settings: the six colour swatches were laid out about a pixel wide, so you could not see or click a colour. Each swatch now shows its colour at full width, with its hex value underneath."
         ]
       },
       "highlights": [
-        "Pick palette colours again in Theme settings > General."
+        "Theme settings is a left-nav page with one settings column, like any modern settings screen."
       ]
     },
     {
