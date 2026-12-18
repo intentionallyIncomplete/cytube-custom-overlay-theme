@@ -157,14 +157,7 @@ export function createStackPoll(ctx: StackPollContext): StackPollDomain {
   function syncPollWrapVisibility(): void {
     const pollWrap = document.getElementById("pollwrap");
     if (!pollWrap) return;
-    const inDrawer = !!pollWrap.closest(".btfw-panel-container__host");
     const idle = !hasPollContent();
-    if (inDrawer && !idle) {
-      pollWrap.classList.remove("btfw-poll-idle");
-      pollWrap.removeAttribute("hidden");
-      pollWrap.setAttribute("aria-hidden", "false");
-      return;
-    }
     pollWrap.classList.toggle("btfw-poll-idle", idle);
     pollWrap.toggleAttribute("hidden", idle);
     pollWrap.setAttribute("aria-hidden", idle ? "true" : "false");

@@ -34,28 +34,10 @@ export const MOTD_VISIBILITY_KEY = "btfw-stack-motd-open";
 export const PLAYLIST_VISIBILITY_KEY = "btfw-stack-playlist-open";
 export const POLL_VISIBILITY_KEY = "btfw-stack-poll-open";
 
-export const DOCKED_KEYS: Record<StackGroupId, string> = {
-  "motd-group": "btfw-stack-motd-docked",
-  "playlist-group": "btfw-stack-playlist-docked",
-  "poll-group": "btfw-stack-poll-docked"
-};
-
 export const GROUP_LABELS: Record<StackGroupId, { short: string; title: string }> = {
   "motd-group": { short: "MOTD", title: "Message of the Day" },
   "playlist-group": { short: "PL", title: "Playlist" },
   "poll-group": { short: "Poll", title: "Polls & Voting" }
-};
-
-export const PANEL_BAR_LABELS: Record<StackGroupId, string> = {
-  "motd-group": "MD",
-  "playlist-group": "PL",
-  "poll-group": "PV"
-};
-
-export const PANEL_GROUP_ORDER: Record<StackGroupId, number> = {
-  "motd-group": 1,
-  "poll-group": 2,
-  "playlist-group": 3
 };
 
 export const GROUPS: StackGroup[] = [
@@ -120,37 +102,12 @@ export function storeVisibility(key: string, isOpen: boolean): void {
   }
 }
 
-export function getStoredDocked(key: string): boolean {
-  try {
-    const docked = localStorage.getItem(key);
-    if (docked !== null) return docked === "true";
-    const legacy = key.replace("-docked", "-hidden");
-    const hidden = localStorage.getItem(legacy);
-    if (hidden !== null) return hidden === "true";
-    return false;
-  } catch {
-    return false;
-  }
-}
-
-export function storeDocked(key: string, isDocked: boolean): void {
-  try {
-    localStorage.setItem(key, isDocked ? "true" : "false");
-  } catch {
-    // storage unavailable — docked preference simply not persisted
-  }
-}
-
-export function isPanelInDrawer(item?: Element | null): boolean {
-  return !!item?.closest(".btfw-panel-container__host");
-}
-
 export function applyStoredPanelOpenState(
   wrapper?: StackPanelElement | null,
   storageKey?: string,
   getDefaultOpen?: GetDefaultOpen
 ): void {
-  if (!wrapper || isPanelInDrawer(wrapper)) return;
+  if (!wrapper) return;
   const stored = getStoredVisibility(storageKey ?? "");
   const shouldOpen = typeof getDefaultOpen === "function"
     ? getDefaultOpen(stored)
@@ -167,22 +124,18 @@ export function dispatchStackVisibility(): void {
   const items = Array.from(
     document.querySelectorAll<HTMLElement>("#btfw-stack .btfw-stack-item[data-group='true']")
   );
-  const inlineItems = items.filter((el) => el.dataset.docked !== "true");
-  const allDocked = items.length > 0 && inlineItems.length === 0;
+  const visibleCount = items.filter((el) => el.dataset.open !== "false").length;
+  const allHidden = items.length > 0 && visibleCount === 0;
   const stack = document.getElementById("btfw-stack");
   const leftpad = document.getElementById("btfw-leftpad");
   const grid = document.getElementById("btfw-grid");
-  if (stack) {
-    stack.classList.toggle("btfw-stack--all-hidden", allDocked);
-    stack.classList.toggle("btfw-stack--all-docked", allDocked);
-  }
-  if (leftpad) leftpad.classList.toggle("btfw-leftpad--stack-hidden", allDocked);
-  if (grid) grid.classList.toggle("btfw-grid--stack-hidden", allDocked);
+  if (stack) stack.classList.toggle("btfw-stack--all-hidden", allHidden);
+  if (leftpad) leftpad.classList.toggle("btfw-leftpad--stack-hidden", allHidden);
+  if (grid) grid.classList.toggle("btfw-grid--stack-hidden", allHidden);
   document.dispatchEvent(new CustomEvent("btfw:layout:stackVisibility", {
     detail: {
-      allHidden: allDocked,
-      allDocked,
-      visibleCount: inlineItems.length,
+      allHidden,
+      visibleCount,
       totalCount: items.length
     }
   }));

@@ -123,10 +123,6 @@
   flex: none;
 }
 
-#btfw-grid.btfw-grid--desktop-scroll #btfw-stack.btfw-stack--all-docked {
-  display: none !important;
-}
-
 #btfw-grid.btfw-grid--desktop-scroll #btfw-chatcol {
   position: sticky;
   top: var(--btfw-top-effective);

@@ -339,28 +339,15 @@ describe("stack-poll domain: syncPollWrapVisibility", () => {
     expect(pollWrap.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("restores the wrap when poll content exists and it is in a drawer", () => {
+  it("restores the wrap when poll content exists", () => {
     const poll = createStackPoll(defaultCtx());
     const pollWrap = makeEl("pollwrap");
-    // In the drawer: closest matches the drawer host
-    pollWrap.closest = (sel: string) => (sel === ".btfw-panel-container__host" ? makeEl("host") : null);
     setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(makeEl("well"))));
 
     poll.syncPollWrapVisibility();
     expect(pollWrap.classList.contains("btfw-poll-idle")).toBe(false);
     expect(pollWrap.getAttribute("hidden")).toBeNull();
     expect(pollWrap.getAttribute("aria-hidden")).toBe("false");
-  });
-
-  it("hides the wrap even in a drawer when content is missing", () => {
-    const poll = createStackPoll(defaultCtx());
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = (sel: string) => (sel === ".btfw-panel-container__host" ? makeEl("host") : null);
-    setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(null)));
-
-    poll.syncPollWrapVisibility();
-    expect(pollWrap.classList.contains("btfw-poll-idle")).toBe(true);
-    expect(pollWrap.getAttribute("hidden")).toBeDefined();
   });
 });
 

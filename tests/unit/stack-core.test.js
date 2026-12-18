@@ -4,15 +4,11 @@ import assert from "node:assert/strict";
 import {
   SKEY,
   MOTD_VISIBILITY_KEY,
-  DOCKED_KEYS,
   GROUPS,
   saveStackOrder,
   loadStackOrder,
   getStoredVisibility,
   storeVisibility,
-  getStoredDocked,
-  storeDocked,
-  isPanelInDrawer,
   applyStoredPanelOpenState
 } from "../../src/lib/stack-core.ts";
 
@@ -77,14 +73,6 @@ describe("stack-core persistence", () => {
     assert.equal(getStoredVisibility(MOTD_VISIBILITY_KEY), true);
   });
 
-  test("getStoredDocked falls back to legacy -hidden key", () => {
-    assert.equal(getStoredDocked(DOCKED_KEYS["poll-group"]), false);
-    storage.set("btfw-stack-poll-hidden", "true");
-    assert.equal(getStoredDocked(DOCKED_KEYS["poll-group"]), true);
-    storeDocked(DOCKED_KEYS["poll-group"], false);
-    assert.equal(getStoredDocked(DOCKED_KEYS["poll-group"]), false);
-  });
-
   test("group registry matches the three stack domains", () => {
     assert.deepEqual(GROUPS.map((g) => g.id), ["motd-group", "playlist-group", "poll-group"]);
     assert.deepEqual(
@@ -103,15 +91,6 @@ describe("stack-core panel state", () => {
     delete globalThis.localStorage;
   });
 
-  test("isPanelInDrawer detects drawer host via closest()", () => {
-    assert.equal(isPanelInDrawer(null), false);
-    assert.equal(isPanelInDrawer(fakeEl()), false);
-    assert.equal(
-      isPanelInDrawer(fakeEl({ closest: (sel) => (sel === ".btfw-panel-container__host" ? {} : null) })),
-      true
-    );
-  });
-
   test("applyStoredPanelOpenState uses stored value through getDefaultOpen", () => {
     storeVisibility(MOTD_VISIBILITY_KEY, false);
     const wrapper = fakeEl();
@@ -128,17 +107,5 @@ describe("stack-core panel state", () => {
     wrapper.classList = { toggle() {} };
     applyStoredPanelOpenState(wrapper, MOTD_VISIBILITY_KEY, null);
     assert.equal(wrapper.dataset.open, "true");
-  });
-
-  test("applyStoredPanelOpenState skips panels inside the drawer", () => {
-    const wrapper = fakeEl({
-      closest: (sel) => (sel === ".btfw-panel-container__host" ? {} : null)
-    });
-    let called = false;
-    wrapper._btfwSetOpenState = () => {
-      called = true;
-    };
-    applyStoredPanelOpenState(wrapper, MOTD_VISIBILITY_KEY, () => true);
-    assert.equal(called, false);
   });
 });

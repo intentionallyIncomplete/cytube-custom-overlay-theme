@@ -62,15 +62,6 @@
   opacity: 0.78;
 }
 
-.btfw-stack-item--docked {
-  display: none !important;
-}
-
-.btfw-stack-drawer__sheet-host .btfw-stack-item--docked,
-.btfw-panel-container__host .btfw-stack-item--docked {
-  display: block !important;
-}
-
 .btfw-stack-item[data-hidden="true"] {
   display: none !important;
 }
@@ -156,9 +147,6 @@
   flex: 0 0 auto;
   flex-shrink: 0;
   margin-left: 0;
-}
-.btfw-stack-dock-btn[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--btfw-color-accent) 16%, transparent 84%);
 }
 .btfw-stack-item__header:has(.btfw-stack-header-actions) .btfw-stack-arrows {
   margin-left: 0;
