@@ -142,7 +142,16 @@ BTFW.define("feature:motd-editor", [], async () => {
 
     card.append(header, body, footer);
     m.append(background, card);
-    document.body.appendChild(m);
+
+    // The MOTD lives in the chat panel now, so the editor opens inside that
+    // panel instead of as a page-centred modal (#269 follow-up).
+    const panel = document.getElementById("btfw-chat-panels");
+    if (panel) {
+      m.classList.add("btfw-motd-modal--inpanel");
+      panel.appendChild(m);
+    } else {
+      document.body.appendChild(m);
+    }
     return m;
   }
 

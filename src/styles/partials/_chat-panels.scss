@@ -5,7 +5,12 @@
 
 #btfw-chat-panels{
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* default floor: clear of the chat button row. JS refines this to the real
+     bottombar height on open/resize (#269 follow-up). */
+  bottom: 56px;
   z-index: 4800;
 }
 #btfw-chat-panels[hidden]{

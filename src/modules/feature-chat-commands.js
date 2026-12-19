@@ -243,56 +243,76 @@ addCommand("cast", async (ctx)=>{
     let m = $("#btfw-cmds-modal");
     if (m) return m;
     m = document.createElement("div");
+    // Anchored popover above the chat bar, like the emotes and GIFs pickers
+    // (#269): a centered Bulma modal broke the "opens at its button" rule.
     m.id = "btfw-cmds-modal";
-    m.className = "modal";
-    m.dataset.btfwModalState = "closed";
+    m.className = "btfw-popover btfw-cmds-pop";
+    m.dataset.btfwPopoverState = "closed";
     m.setAttribute("hidden", "");
     m.setAttribute("aria-hidden", "true");
 
-    const background = document.createElement("div");
-    background.className = "modal-background";
-
     const card = document.createElement("div");
-    card.className = "modal-card btfw-modal";
+    card.className = "btfw-cmds-card";
 
     const header = document.createElement("header");
-    header.className = "modal-card-head";
+    header.className = "btfw-cmds-head";
     const title = document.createElement("p");
-    title.className = "modal-card-title";
+    title.className = "btfw-cmds-head-title";
     title.textContent = "Chat Commands";
     const deleteBtn = document.createElement("button");
-    deleteBtn.className = "delete";
+    deleteBtn.className = "btfw-cmds-close-x";
     deleteBtn.setAttribute("aria-label", "close");
+    deleteBtn.innerHTML = "&times;";
     header.append(title, deleteBtn);
 
     const body = document.createElement("section");
-    body.className = "modal-card-body";
+    body.className = "btfw-cmds-body";
     body.appendChild(buildCommandsTable());
 
     const footer = document.createElement("footer");
-    footer.className = "modal-card-foot";
+    footer.className = "btfw-cmds-foot";
     const closeBtn = document.createElement("button");
-    closeBtn.className = "button is-link";
+    closeBtn.className = "button is-link is-small";
     closeBtn.id = "btfw-cmds-close";
     closeBtn.textContent = "Close";
     footer.appendChild(closeBtn);
 
     card.append(header, body, footer);
-    m.append(background, card);
+    m.appendChild(card);
 
-    document.body.appendChild(m);
-    const dismiss = () => motion.closeModal(m);
-    $(".modal-background", m).addEventListener("click", dismiss);
-    $(".delete", m).addEventListener("click", dismiss);
+    const wrap = document.getElementById("chatwrap");
+    if (wrap && getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+    (wrap || document.body).appendChild(m);
+
+    const dismiss = () => motion.closePopover(m);
+    $(".btfw-cmds-close-x", m).addEventListener("click", dismiss);
     $("#btfw-cmds-close", m).addEventListener("click", dismiss);
     return m;
   }
+  function positionCommandsModal(){
+    const m = $("#btfw-cmds-modal");
+    const state = m && m.dataset.btfwPopoverState;
+    if (!m || (state !== "open" && state !== "opening")) return;
+    const opts = { widthPx: 520, widthVw: 92, maxHpx: 480, maxHvh: 72 };
+    const btn = document.getElementById("btfw-chatcmds-btn");
+    if (window.BTFW_positionPopoverAboveButton && btn) {
+      window.BTFW_positionPopoverAboveButton(m, btn, opts);
+    } else if (window.BTFW_positionPopoverAboveChatBar) {
+      window.BTFW_positionPopoverAboveChatBar(m, opts);
+    }
+  }
+
   function openCommandsModal(){
     const m = ensureCommandsModal();
-    const body = m.querySelector(".modal-card-body");
+    const body = m.querySelector(".btfw-cmds-body");
     if (body) body.replaceChildren(buildCommandsTable());
-    motion.openModal(m);
+    motion.openPopover(m);
+    positionCommandsModal();
+    requestAnimationFrame(positionCommandsModal);
   }
+
+  window.addEventListener("resize", positionCommandsModal);
+  window.addEventListener("scroll", positionCommandsModal, true);
 
   function injectCommandsButton(into){
     if (!into || into._btfwCmdBtn) return false;
@@ -307,7 +327,13 @@ addCommand("cast", async (ctx)=>{
     iconSlot.appendChild(icon);
     btn.appendChild(iconSlot);
     btn.title = "Commands";
-    btn.addEventListener("click", (e)=>{ e.preventDefault(); openCommandsModal(); });
+    btn.addEventListener("click", (e)=>{
+      e.preventDefault();
+      const m = $("#btfw-cmds-modal");
+      const st = m && m.dataset.btfwPopoverState;
+      if (st === "open" || st === "opening") motion.closePopover(m);
+      else openCommandsModal();
+    });
     into.appendChild(btn);
     into._btfwCmdBtn = true;
     return true;

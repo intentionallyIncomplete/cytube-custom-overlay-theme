@@ -41,12 +41,35 @@ BTFW.define("feature:chatPanels", ["feature:chat", "feature:notify"], async ({ i
     onChange: () => syncButtons()
   });
 
+  let livePollCheck = null;
+
+  /** A poll is actually live (not just the New Poll form being open). */
+  function pollIsLive() {
+    return !!document.querySelector("#pollwrap .well.active, #pollwrap .well.muted");
+  }
+
   const poll = createPollPanel({
     onChange: (opts) => {
       syncButtons();
-      if (opts && opts.forceOpen) announcePoll();
+      if (opts && opts.forceOpen) {
+        // newPoll socket, or the New Poll button revealing the form.
+        if (pollIsLive()) announcePoll();
+        else scheduleLivePollCheck();
+      } else {
+        announcedPoll = null;
+      }
     }
   });
+
+  // The poll well lands a beat after the socket event; if the first look saw
+  // only the creation form, check once more before giving up.
+  function scheduleLivePollCheck() {
+    if (livePollCheck) clearTimeout(livePollCheck);
+    livePollCheck = setTimeout(() => {
+      livePollCheck = null;
+      if (pollIsLive()) announcePoll();
+    }, 700);
+  }
 
   // ---- shell -------------------------------------------------------------
 
@@ -135,11 +158,33 @@ BTFW.define("feature:chatPanels", ["feature:chat", "feature:notify"], async ({ i
     return false;
   }
 
+  /* Keep the panel clear of the chat button row so it is never covered
+     (#269 follow-up): the panel stops just above #btfw-chat-bottombar. */
+  function positionPanel() {
+    if (!shell) return;
+    const wrap = document.getElementById("chatwrap");
+    const bar = document.getElementById("btfw-chat-bottombar")
+      || document.getElementById("chatcontrols");
+    if (!wrap || !bar) {
+      shell.root.style.removeProperty("bottom");
+      return;
+    }
+    const wr = wrap.getBoundingClientRect();
+    const br = bar.getBoundingClientRect();
+    if (!br.height) {
+      shell.root.style.removeProperty("bottom");
+      return;
+    }
+    const offset = Math.max(8, Math.round(wr.bottom - br.top + 8));
+    shell.root.style.bottom = `${offset}px`;
+  }
+
   function openPanel(id) {
     if (!PANEL_META[id]) return;
     const s = ensureShell();
     if (!s) return;
     mountHosts();
+    positionPanel();
 
     openId = id;
     lastFocus = document.activeElement;
@@ -250,24 +295,34 @@ BTFW.define("feature:chatPanels", ["feature:chat", "feature:notify"], async ({ i
   function announcePoll() {
     const wrap = document.getElementById("pollwrap");
     const questionEl = wrap?.querySelector(".poll-notice, .poll-question, h3, h4");
-    const question = (questionEl?.textContent || "").trim() || "A new poll has opened.";
+    const question = (questionEl?.textContent || "").trim();
 
-    // Same poll, same notice: do not stack duplicates while the modal stays closed.
-    if (announcedPoll === question) return;
-    announcedPoll = question;
+    // Same poll, same notice: do not stack duplicates while the panel stays closed.
+    const key = question || "new-poll";
+    if (announcedPoll === key) return;
+    announcedPoll = key;
+
+    // A poll being created (e.g. from the New Poll control inside the panel)
+    // closes the panel so the chat and the notice are visible.
+    if (openId === "poll") closePanel();
 
     if (!notifyApi) return;
     notifyApi.notify({
       title: "New poll",
-      html: `<strong>${escapeHtml(question)}</strong>`,
-      icon: "fa fa-bar-chart",
+      // `icon` is injected as HTML, so it must be a glyph — not a FA class,
+      // which would render as literal text.
+      html: escapeHtml(question || "A new poll has opened — open the Poll panel to vote."),
+      icon: "📊",
       kind: "info",
-      timeout: 0,
+      timeout: 10000,
       actions: [{ label: "Vote", onclick: () => openPanel("poll") }]
     });
   }
 
   // ---- wiring -------------------------------------------------------------
+
+  window.addEventListener("resize", () => positionPanel());
+  window.addEventListener("scroll", () => positionPanel(), true);
 
   function wireEscape() {
     if (document.documentElement.dataset.btfwChatPanelsWired) return;
@@ -290,6 +345,10 @@ BTFW.define("feature:chatPanels", ["feature:chat", "feature:notify"], async ({ i
     wireEscape();
   }
 
+  document.addEventListener("btfw:chatPanels:open", (ev) => {
+    const panel = ev?.detail?.panel;
+    if (typeof panel === "string") openPanel(panel);
+  });
   document.addEventListener("btfw:chat:barsReady", () => {
     boot();
   });

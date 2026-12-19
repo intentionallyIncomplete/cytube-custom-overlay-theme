@@ -383,14 +383,17 @@ BTFW.define("feature:emotes", [], async () => {
 
   function positionPopover() {
     const pop = document.getElementById("btfw-emotes-pop");
-    if (!pop || pop.dataset.btfwPopoverState !== "open") return;
+    if (!pop) return;
+    const st = pop.dataset.btfwPopoverState;
+    if (st !== "open" && st !== "opening") return;
     if (window.BTFW_positionPopoverAboveChatBar) {
-      window.BTFW_positionPopoverAboveChatBar(pop, {
-        widthPx: 530,
-        widthVw: 92,
-        maxHpx: 480,
-        maxHvh: 70
-      });
+      const opts = { widthPx: 620, widthVw: 92, maxHpx: 560, maxHvh: 78 };
+      const btn = document.getElementById("btfw-btn-emotes");
+      if (window.BTFW_positionPopoverAboveButton && btn) {
+        window.BTFW_positionPopoverAboveButton(pop, btn, opts);
+      } else if (window.BTFW_positionPopoverAboveChatBar) {
+        window.BTFW_positionPopoverAboveChatBar(pop, opts);
+      }
     }
   }
 
@@ -591,7 +594,8 @@ BTFW.define("feature:emotes", [], async () => {
     btn.addEventListener("click", ev => {
       ev.preventDefault(); ev.stopPropagation();
       const pop = document.getElementById("btfw-emotes-pop");
-      (pop && pop.dataset.btfwPopoverState === "open") ? close() : open();
+      const st = pop && pop.dataset.btfwPopoverState;
+      (st === "open" || st === "opening") ? close() : open();
     }, { capture: true });
 
   }
@@ -606,7 +610,8 @@ BTFW.define("feature:emotes", [], async () => {
         c.addEventListener("click", ev => {
           ev.preventDefault(); ev.stopPropagation();
           const pop = document.getElementById("btfw-emotes-pop");
-          (pop && pop.dataset.btfwPopoverState === "open") ? close() : open();
+          const st = pop && pop.dataset.btfwPopoverState;
+          (st === "open" || st === "opening") ? close() : open();
         }, { capture: true });
       });
     });

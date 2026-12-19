@@ -75,7 +75,7 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
         el.removeAttribute("onclick");
         const c = el.cloneNode(true);
         el.parentNode.replaceChild(c, el);
-        c.addEventListener("click", e => { e.preventDefault(); open(); }, { capture:true });
+        c.addEventListener("click", e => { e.preventDefault(); toggle(); }, { capture:true });
       });
     });
     if (!$("#btfw-btn-gif")) {
@@ -97,7 +97,7 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
         }
         btn.title = "GIFs";
         bar.appendChild(btn);
-        btn.addEventListener("click", e => { e.preventDefault(); open(); }, { capture:true });
+        btn.addEventListener("click", e => { e.preventDefault(); toggle(); }, { capture:true });
       }
     }
   }
@@ -107,28 +107,28 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
     if (modal) return modal;
     modal = document.createElement("div");
     modal.id = "btfw-gif-modal";
-    modal.className = "modal";
-    modal.dataset.btfwModalState = "closed";
+    // Anchored popover above the chat bar, like the emotes picker (#269).
+    modal.className = "btfw-popover btfw-gif-pop";
+    modal.dataset.btfwPopoverState = "closed";
     modal.setAttribute("hidden", "");
     modal.setAttribute("aria-hidden", "true");
-    const background = document.createElement("div");
-    background.className = "modal-background";
 
     const card = document.createElement("div");
-    card.className = "modal-card btfw-modal";
+    card.className = "btfw-gif-card";
 
     const header = document.createElement("header");
-    header.className = "modal-card-head";
+    header.className = "btfw-gif-head";
     const headTitle = document.createElement("p");
-    headTitle.className = "modal-card-title";
+    headTitle.className = "btfw-gif-head-title";
     headTitle.textContent = "GIFs";
     const headDelete = document.createElement("button");
-    headDelete.className = "delete";
+    headDelete.className = "btfw-gif-close-x";
     headDelete.setAttribute("aria-label", "close");
+    headDelete.innerHTML = "&times;";
     header.append(headTitle, headDelete);
 
     const body = document.createElement("section");
-    body.className = "modal-card-body";
+    body.className = "btfw-gif-body";
 
     const toolbar = document.createElement("div");
     toolbar.className = "btfw-gif-toolbar";
@@ -209,7 +209,7 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
     body.append(toolbar, notice, grid, pager);
 
     const footer = document.createElement("footer");
-    footer.className = "modal-card-foot";
+    footer.className = "btfw-gif-foot";
     const closeBtn = document.createElement("button");
     closeBtn.className = "button is-link";
     closeBtn.id = "btfw-gif-close";
@@ -217,11 +217,11 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
     footer.appendChild(closeBtn);
 
     card.append(header, body, footer);
-    modal.append(background, card);
-    document.body.appendChild(modal);
+    modal.appendChild(card);
+    ensureChatwrapRelative();
+    (document.getElementById("chatwrap") || document.body).appendChild(modal);
 
-    modal.querySelector(".modal-background").addEventListener("click", close);
-    modal.querySelector(".delete").addEventListener("click", close);
+    modal.querySelector(".btfw-gif-close-x").addEventListener("click", close);
     $("#btfw-gif-close", modal).addEventListener("click", close);
 
     modal.querySelector(".btfw-gif-tabs ul").addEventListener("click", e=>{
@@ -608,7 +608,9 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
       renderSkeleton();
     }
     setTimeout(search, 0);
-    motion.openModal(modal);
+    motion.openPopover(modal);
+    positionPopover();
+    requestAnimationFrame(positionPopover);
     const input = $("#btfw-gif-q", modal);
     if (input && state.provider !== "favorites") {
       requestAnimationFrame(() => {
@@ -617,7 +619,37 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
       });
     }
   }
-  function close(){ if (modal) motion.closeModal(modal); }
+  function close(){ if (modal) motion.closePopover(modal); }
+
+  // Clicking the chat-row button while the picker is up closes it.
+  function toggle(){
+    const state = modal && modal.dataset.btfwPopoverState;
+    if (state === "open" || state === "opening") close();
+    else open();
+  }
+
+  function ensureChatwrapRelative(){
+    const wrap = document.getElementById("chatwrap");
+    if (wrap && getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+  }
+
+  // Same anchor as the emotes picker: sits above the chat bar, right-aligned
+  // to the chat column.
+  function positionPopover(){
+    const state = modal && modal.dataset.btfwPopoverState;
+    if (!modal || (state !== "open" && state !== "opening")) return;
+    // positionPopup anchors to the button; runs on open + on every reflow.
+    const opts = { widthPx: 640, widthVw: 92, maxHpx: 560, maxHvh: 78 };
+    const btn = document.getElementById("btfw-btn-gif");
+    if (window.BTFW_positionPopoverAboveButton && btn) {
+      window.BTFW_positionPopoverAboveButton(modal, btn, opts);
+    } else if (window.BTFW_positionPopoverAboveChatBar) {
+      window.BTFW_positionPopoverAboveChatBar(modal, opts);
+    }
+  }
+
+  window.addEventListener("resize", positionPopover);
+  window.addEventListener("scroll", positionPopover, true);
 
   function handleProviderChange() {
     updateToolbarForProvider();

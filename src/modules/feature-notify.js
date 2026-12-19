@@ -378,24 +378,7 @@ function startAutoclose(o){
       socket.on("setCurrent", scheduleNowPlaying);
     } catch(_){}
 
-    try {
-      socket.on("newPoll", (p)=>{
-        const title = (p && p.title) ? String(p.title) : "A new poll started";
-        postOnce("poll:"+title, 2000, ()=>{
-          const items = Array.isArray(p?.options)
-            ? p.options
-                .slice(0,4)
-                .map(x=>`<li>${escapeHtml(decodeHtmlEntities(String(x)))}</li>`)
-                .join("")
-            : "";
-          api.info({
-            title: "Poll started",
-            html: `<div class="poll-title">${escapeHtml(decodeHtmlEntities(title))}</div>${items?`<ul class="poll-opts">${items}</ul>`:""}`,
-            icon: "📊"
-          });
-        });
-      });
-    } catch(_){}
+    // newPoll is announced by feature:chatPanels (one notice, no option list).
 
     try {
       socket.on("addUser", (u)=>{
