@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 const GIPHY_SEARCH_PATH = "/api/giphy/search";
 const GIPHY_TRENDING_PATH = "/api/giphy/trending";
-const DEFAULT_WORKER_BASE = "https://empty-bar-d620.movies-storage-a.workers.dev";
+const DEFAULT_WORKER_BASE = "https://tmdb-api-engine.ianbryanz.workers.dev";
 
 function buildGiphyProxyUrl(base, endpoint, params = {}) {
   const path = endpoint === "search" ? GIPHY_SEARCH_PATH : GIPHY_TRENDING_PATH;

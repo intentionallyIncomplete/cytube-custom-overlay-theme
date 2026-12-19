@@ -1,7 +1,7 @@
 // BTFW — util:tmdb-proxy
 // Client access to TMDB via the movies-storage worker (no browser API key).
 BTFW.define("util:tmdb-proxy", [], async () => {
-  const DEFAULT_WORKER_BASE = "https://empty-bar-d620.movies-storage-a.workers.dev";
+  const DEFAULT_WORKER_BASE = "https://tmdb-api-engine.ianbryanz.workers.dev";
   const MISSING_PROXY_MSG = "TMDB proxy is unavailable. Ensure the movies-storage worker is deployed with TMDB_API_KEY set.";
 
   function getWorkerBase() {
