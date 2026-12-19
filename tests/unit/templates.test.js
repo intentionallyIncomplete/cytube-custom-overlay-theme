@@ -4,10 +4,7 @@ import {
   chatTopbarHtml,
   chatUserlistPopoverHtml
 } from "../../src/lib/templates/chat.js";
-import {
-  addMediaPanelHtml,
-  stackGroupHeaderHtml
-} from "../../src/lib/templates/stack.js";
+import { addMediaPanelHtml } from "../../src/lib/templates/stack.js";
 import { channelThemeAdminPanelHtml } from "../../src/lib/templates/channel-theme-admin.js";
 
 test("chatTopbarHtml includes nowplaying slot", () => {
@@ -20,16 +17,6 @@ test("chatUserlistPopoverHtml includes popbody", () => {
 
 test("addMediaPanelHtml includes tablist", () => {
   assert.match(addMediaPanelHtml(), /btfw-addmedia-tabs/);
-});
-
-test("stackGroupHeaderHtml embeds title", () => {
-  assert.match(stackGroupHeaderHtml("Playlist"), /Playlist/);
-});
-
-test("stackGroupHeaderHtml escapes script injection in title", () => {
-  const result = stackGroupHeaderHtml('<script>alert("xss")</script>');
-  assert.ok(!result.includes("<script>"), "raw <script> tag must not appear in output");
-  assert.match(result, /&lt;script&gt;/, "script tag should be escaped to HTML entities");
 });
 
 test("channelThemeAdminPanelHtml includes apply button", () => {

@@ -53,7 +53,16 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
       <div class="btfw-ts-control btfw-ts-control--color">
         <label class="btfw-input__label" for="btfw-user-color-${key}">${label}</label>
         <input type="color" id="btfw-user-color-${key}" data-btfw-user-color="${key}">
+        <span class="btfw-color-hex" data-btfw-color-hex="${key}"></span>
       </div>`;
+  }
+
+  /** Show the hex under each swatch — a near-black swatch is otherwise unreadable. */
+  function syncColorHex(input) {
+    if (!input) return;
+    const key = input.getAttribute("data-btfw-user-color");
+    const out = key ? document.querySelector(`[data-btfw-color-hex="${key}"]`) : null;
+    if (out) out.textContent = String(input.value || "").toUpperCase();
   }
 
   function syncGeneralTabUI(modal) {
@@ -66,6 +75,7 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
       themeRuntime.COLOR_KEYS.forEach((key) => {
         const input = $(`#btfw-user-color-${key}`, modal);
         if (input && draft.colors?.[key]) input.value = draft.colors[key];
+        syncColorHex(input);
       });
       const fontSelect = $("#btfw-user-font", modal);
       if (fontSelect) fontSelect.value = draft.typography?.preset || themeRuntime.FONT_DEFAULT_ID;
@@ -140,7 +150,8 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
       onInput();
     });
     themeRuntime.COLOR_KEYS.forEach((key) => {
-      $(`#btfw-user-color-${key}`, modal)?.addEventListener("input", () => {
+      $(`#btfw-user-color-${key}`, modal)?.addEventListener("input", (event) => {
+        syncColorHex(event.currentTarget);
         if (generalTabSyncing) return;
         const tintSelect = $("#btfw-user-tint", modal);
         if (tintSelect && tintSelect.value !== "custom") tintSelect.value = "custom";

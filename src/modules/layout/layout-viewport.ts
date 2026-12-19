@@ -80,7 +80,7 @@ export function createLayoutViewportDomain(ctx: {
   function isStackFullyHidden(): boolean {
     const items = document.querySelectorAll<HTMLElement>("#btfw-stack .btfw-stack-item[data-group='true']");
     if (!items.length) return true;
-    return Array.from(items).every((el) => el.dataset.docked === "true");
+    return Array.from(items).every((el) => el.dataset.open === "false");
   }
 
   function measureOverlayHeight(): number {

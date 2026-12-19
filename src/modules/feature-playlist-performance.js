@@ -374,53 +374,39 @@ BTFW.define("feature:playlistPerformance", [], function() {
     toolbar.appendChild(btn);
   }
   
-  // Also add to playlist header if in stack
-  function addStackToggle() {
-    const playlistModule = $('.btfw-stack-item[data-bind="playlist-group"]');
-    if (!playlistModule) return;
-    
-    const header = playlistModule.querySelector('.btfw-stack-item__header');
-    if (!header || header.querySelector('#btfw-stack-perf-toggle')) return;
-    
+  // Adds the ⚡ toggle to the merged playlist toolbar (#269: the stack no
+  // longer renders a header for the playlist, so the bar is the home for it).
+  function addToolbarToggle() {
+    const bar = document.getElementById('btfw-plbar');
+    if (!bar || bar.querySelector('#btfw-stack-perf-toggle')) return;
+
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.id = 'btfw-stack-perf-toggle';
-    btn.className = 'btfw-stack-perf-btn';
+    btn.className = 'btfw-stack-perf-btn btfw-plbar__action-btn';
     btn.textContent = '\u26a1';
     btn.title = 'Performance mode - hide excess items';
-    btn.style.cssText = `
-      background: rgba(0, 150, 0, 0.2);
-      border: 1px solid rgba(0, 150, 0, 0.4);
-      color: #0f0;
-      padding: 2px 8px;
-      margin: 0 5px;
-      border-radius: 3px;
-      cursor: pointer;
-      font-size: 14px;
-    `;
-    
+    btn.setAttribute('aria-pressed', isOptimized ? 'true' : 'false');
+
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      
+
       if (isOptimized) {
         restorePlaylist();
-        btn.style.background = 'rgba(0, 150, 0, 0.2)';
+        btn.setAttribute('aria-pressed', 'false');
         btn.textContent = '\u26a1';
+        btn.title = 'Performance mode - hide excess items';
       } else {
         optimizePlaylist();
-        btn.style.background = 'rgba(0, 150, 0, 0.5)';
+        btn.setAttribute('aria-pressed', 'true');
         btn.textContent = '\u26a1 ON';
+        btn.title = 'Performance mode on - show full playlist';
       }
     });
-    
-    // Insert before arrows
-    const arrows = header.querySelector('.btfw-stack-arrows');
-    if (arrows) {
-      arrows.parentNode.insertBefore(btn, arrows);
-    } else {
-      header.appendChild(btn);
-    }
+
+    (bar.querySelector('.btfw-plbar__actions') || bar).appendChild(btn);
   }
-  
+
   // Hook into scroll to current functionality
   function enhanceScrollButton() {
     const scrollBtn = $('#btfw-pl-scroll');
@@ -499,10 +485,26 @@ BTFW.define("feature:playlistPerformance", [], function() {
     });
   }
   
+  // The merged toolbar is built by the stack after boot, so keep watching for
+  // it instead of racing it once (#269).
+  function watchToolbar() {
+    if (document.documentElement.dataset.btfwPerfToolbarWired) return;
+    document.documentElement.dataset.btfwPerfToolbarWired = '1';
+    // The toolbar is built by the stack module after boot and lives outside
+    // #btfw-stack, so watch the left column and retry on the stack event.
+    const leftpad = document.getElementById('btfw-leftpad') || document.body;
+    const observer = new MutationObserver(() => addToolbarToggle());
+    observer.observe(leftpad, { childList: true, subtree: true });
+    document.addEventListener('btfw:layout:stackVisibility', () => addToolbarToggle());
+    setTimeout(addToolbarToggle, 800);
+    setTimeout(addToolbarToggle, 2500);
+  }
+
   // Initialize
   function boot() {
     addToggleButton();
-    addStackToggle();
+    addToolbarToggle();
+    watchToolbar();
     enhanceScrollButton();
     watchPlaylist();
     checkAutoEnable();

@@ -103,6 +103,7 @@ const bundles = [
       "src/modules/util-media-resolve.js",
       "src/modules/feature-chat.js",
       "src/modules/feature-chat-tools.js",
+      "src/modules/feature-chat-panels.js",
       "src/modules/feature-chat-filters.js",
       "src/modules/feature-chat-username-colors.js",
       "src/modules/feature-chat-media.js",

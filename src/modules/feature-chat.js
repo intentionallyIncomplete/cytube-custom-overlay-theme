@@ -125,6 +125,52 @@ function positionAboveChatBar(el, opts){
   }
   el.style.zIndex    = el.style.zIndex || "6002";
 }
+/* Anchor a popover to the exact chat-row button that opened it (#269 follow-up).
+   Sits directly above the button, right-aligned to it, clamped to the viewport,
+   and capped to the space available above it so it never runs under the nav. */
+function positionAboveButton(el, btn, opts){
+  if (!el || !btn) return;
+  const {
+    margin = 8,
+    gap = 6,
+    widthPx = 520,
+    widthVw = 92,
+    maxHpx = 480,
+    maxHvh = 70
+  } = (opts || {});
+
+  const r = btn.getBoundingClientRect();
+  if (!r.width && !r.height) return;
+
+  const safe = Math.max(6, margin);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const vwLimit = isFinite(widthVw) ? vw * (widthVw / 100) : widthPx;
+  const width = Math.round(Math.max(240, Math.min(widthPx, vwLimit, vw - safe * 2)));
+
+  let left = Math.round(r.right - width);
+  left = Math.max(safe, Math.min(left, vw - safe - width));
+
+  const bottom = Math.round(Math.max(safe, vh - r.top + gap));
+
+  const maxH = Math.min(
+    maxHpx,
+    isFinite(maxHvh) ? vh * (maxHvh / 100) : maxHpx,
+    Math.max(120, r.top - gap - safe)
+  );
+
+  el.style.position = "fixed";
+  el.style.left = `${left}px`;
+  el.style.right = "auto";
+  el.style.bottom = `${bottom}px`;
+  el.style.width = `${width}px`;
+  el.style.maxWidth = `${width}px`;
+  if (Number.isFinite(maxH) && maxH > 0) el.style.maxHeight = `${Math.round(maxH)}px`;
+  el.style.zIndex = el.style.zIndex || "6002";
+}
+window.BTFW_positionPopoverAboveButton = positionAboveButton;
+
 window.BTFW_positionPopoverAboveChatBar = positionAboveChatBar;
 
 let scrolling = false;
@@ -144,16 +190,29 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
   
 function repositionOpenPopins(){
-  const helper = (el, opts) => window.BTFW_positionPopoverAboveChatBar && window.BTFW_positionPopoverAboveChatBar(el, opts);
+  const helper = (el, btn, opts) => {
+    if (window.BTFW_positionPopoverAboveButton && btn) return window.BTFW_positionPopoverAboveButton(el, btn, opts);
+    if (window.BTFW_positionPopoverAboveChatBar) window.BTFW_positionPopoverAboveChatBar(el, opts);
+  };
 
   const em = document.getElementById("btfw-emotes-pop");
   if (em && em.dataset.btfwPopoverState === "open") {
-    helper(em, { widthPx: 560, widthVw: 92, maxHpx: 480, maxHvh: 70 });
+    helper(em, document.getElementById("btfw-btn-emotes"), { widthPx: 620, widthVw: 92, maxHpx: 560, maxHvh: 78 });
   }
 
   const ctCard = document.querySelector("#btfw-ct-modal .btfw-ct-card[data-btfw-popover-state=\"open\"]");
   if (ctCard) {
-    helper(ctCard, { widthPx: 420, widthVw: 92, maxHpx: 360, maxHvh: 60 });
+    helper(ctCard, document.getElementById("btfw-chattools-btn") || document.getElementById("btfw-ct-open"), { widthPx: 500, widthVw: 92, maxHpx: 440, maxHvh: 68 });
+  }
+
+  const gif = document.getElementById("btfw-gif-modal");
+  if (gif && gif.dataset.btfwPopoverState === "open") {
+    helper(gif, document.getElementById("btfw-btn-gif"), { widthPx: 640, widthVw: 92, maxHpx: 560, maxHvh: 78 });
+  }
+
+  const cmds = document.getElementById("btfw-cmds-modal");
+  if (cmds && cmds.dataset.btfwPopoverState === "open") {
+    helper(cmds, document.getElementById("btfw-chatcmds-btn"), { widthPx: 520, widthVw: 92, maxHpx: 480, maxHvh: 72 });
   }
 
   const ul = document.getElementById("btfw-userlist-pop");
@@ -368,7 +427,8 @@ const CHAT_ACTION_ORDER = [
   "#btfw-ct-open",
   "#btfw-chatcmds-btn",
   "#btfw-users-toggle",
-  "#btfw-panels-menu-shell",
+  "#btfw-btn-poll",
+  "#btfw-btn-motd",
   "#btfw-drink-counter",
   "#usercount"
 ];
@@ -1181,37 +1241,17 @@ const scheduleNormalizeChatActions = (() => {
 
     document.addEventListener("click", function(e){
       const t = e.target;
-      const gifBtn   = t.closest && t.closest("#btfw-btn-gif");
-      const emoBtn   = t.closest && t.closest("#btfw-btn-emotes");
       const themeBtn = t.closest && (t.closest("#btfw-theme-btn-nav"));
       const usersBtn = t.closest && t.closest("#btfw-users-toggle");
-      const cmdsBtn  = t.closest && t.closest("#btfw-chatcmds-btn");
 
-      if (gifBtn) { e.preventDefault(); document.dispatchEvent(new Event("btfw:openGifs")); return; }
-
-      if (emoBtn) {
-        e.preventDefault();
-        const ev = new Event("btfw:openEmotes");
-        document.dispatchEvent(ev);
-        setTimeout(()=>{
-          const existing = document.querySelector(".btfw-emote-pop,.btfw-popover.btfw-emote-pop");
-          if (!existing) {
-            const nativeBtn = document.querySelector("#emotelistbtn, #emotelist");
-            if (nativeBtn) nativeBtn.click();
-          }
-        }, 10);
-        return;
-      }
-
+      // GIFs, emotes and chat commands own their buttons (feature-gifs.js,
+      // feature-emotes.js, feature-chat-commands.js) and toggle their popovers
+      // there. Dispatching btfw:openGifs from this capture listener re-opened
+      // the picker before the module's own toggle ran, so a second click never
+      // closed it (#269 follow-up).
       if (themeBtn) { e.preventDefault(); openThemeSettings(); return; }
 
       if (usersBtn) { e.preventDefault(); toggleUserlist(); return; }
-
-      if (cmdsBtn) {
-        e.preventDefault();
-        document.dispatchEvent(new Event("btfw:openChatCmds"));
-        return;
-      }
     }, true);
   }
 
