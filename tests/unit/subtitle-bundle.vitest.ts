@@ -7,7 +7,7 @@ import {
 } from "../../src/lib/subtitle-bundle";
 
 const WORKER = "https://quiglysmovies.ianbryanz.workers.dev";
-const BUNDLES = "https://subtitle-bundles.ianbryanz.workers.dev";
+const BUNDLES = "https://subtitle-proxy-worker.ianbryanz.workers.dev";
 
 describe("toVtt", () => {
   it("strips cue indexes, converts comma millis, and normalizes arrows", () => {
