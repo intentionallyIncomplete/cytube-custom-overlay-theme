@@ -1,9 +1,6 @@
 @charset "UTF-8";
 /* --------- Tablet & down (<= 1100px): stack columns --------- */
 @media (max-width: 1100px) {
-  :root {
-    --btfw-stack-header-min-h: 44px;
-  }
   #btfw-grid.btfw-grid--vertical {
     padding: var(--btfw-gap, 10px) 8px;
     margin-top: 0;
@@ -12,16 +9,6 @@
     max-height: var(--btfw-videowrap-max-h, var(--btfw-video-max-h));
     height: var(--btfw-videowrap-max-h, auto);
     aspect-ratio: unset;
-  }
-  .btfw-stack-item__header {
-    padding: 8px 10px;
-  }
-  .btfw-arrow {
-    min-height: 28px;
-    min-width: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 }
 body.btfw-mobile-nav-open {
@@ -120,10 +107,7 @@ body.btfw-mobile-nav-open {
   }
   /* Content stack spacing tighter on mobile */
   #btfw-stack .btfw-stack-list {
-    gap: var(--btfw-stack-gap);
-  }
-  .btfw-stack-item__body {
-    padding: 6px;
+    gap: 0;
   }
   /* Footer spacing inside stack */
   #btfw-stack-footer {
