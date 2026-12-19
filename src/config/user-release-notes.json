@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.35.0",
+      "date": "2026-12-17",
+      "summary": "The message of the day and polls moved to buttons beside chat, and the panel below the video is now just the playlist.",
+      "categories": {
+        "features": [
+          "Poll: opens from a Poll button in the chat button row. The button shows a dot and the vote count while a poll is live, and a notice appears in chat when a new poll starts.",
+          "Message of the day: opens from a MOTD button in the chat button row. The button only appears when the room has a message.",
+          "Playlist: the column below the video now shows only the queue, on a flat list with a single toolbar row instead of stacked panels."
+        ],
+        "bugFixes": [
+          "Removed the \"pin panels to chat\" docked-panel menu; the chat-row Poll and MOTD buttons replace it."
+        ]
+      },
+      "highlights": [
+        "Polls and the message of the day open from buttons beside chat.",
+        "The playlist below the video is now a plain queue list."
+      ]
+    },
+    {
       "version": "1.34.0",
       "date": "2026-11-06",
       "summary": "!summary and !cast look up a movie or show by its TMDB id, and !summary posts the poster card.",

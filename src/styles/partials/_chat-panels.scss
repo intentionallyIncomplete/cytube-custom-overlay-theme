@@ -1,0 +1,170 @@
+/* ---------- MOTD / Poll chat panels (#269) ----------
+   Both features open as one popover over the chat column, launched from
+   buttons in the chat action row. The card is a plain panel: hairline head,
+   scrolling body, no glass layers. */
+
+#btfw-chat-panels{
+  position: absolute;
+  inset: 0;
+  z-index: 4800;
+}
+#btfw-chat-panels[hidden]{
+  display: none !important;
+}
+.btfw-chat-panels__backdrop{
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--btfw-color-bg) 34%, black 66%);
+  border-radius: var(--btfw-radius-lg);
+}
+.btfw-chat-panels__card{
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: color-mix(in srgb, var(--btfw-color-panel) 97%, transparent 3%);
+  border: 1px solid var(--btfw-surface-divider);
+  border-radius: var(--btfw-radius-md);
+  box-shadow: var(--btfw-overlay-shadow);
+  color: var(--btfw-color-text);
+  overflow: hidden;
+}
+
+.btfw-chat-panels__head{
+  display: flex;
+  align-items: center;
+  gap: var(--btfw-space-2);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--btfw-surface-divider);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.btfw-chat-panels__title{
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btfw-chat-panels__actions{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.btfw-chat-panels__actions[hidden]{
+  display: none !important;
+}
+/* The MOTD "Edit" control keeps its own class from feature-motd-editor. */
+.btfw-chat-panels__actions .btfw-stack-header-btn{
+  font-size: 0.72rem;
+  color: var(--btfw-color-text-soft);
+}
+.btfw-chat-panels__actions .btfw-stack-header-btn:hover{
+  color: var(--btfw-color-text);
+}
+.btfw-chat-panels__close{
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  padding: 2px 6px;
+  border-radius: var(--btfw-radius);
+  color: var(--btfw-color-text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.btfw-chat-panels__close:hover,
+.btfw-chat-panels__close:focus-visible{
+  color: var(--btfw-color-text);
+  background: var(--btfw-state-hover);
+  outline: none;
+}
+
+.btfw-chat-panels__body{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+.btfw-chat-panels__host{
+  padding: 10px 12px;
+}
+.btfw-chat-panels__host[hidden]{
+  display: none !important;
+}
+.btfw-chat-panels__empty{
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--btfw-color-text-muted);
+}
+.btfw-chat-panels__empty[hidden]{
+  display: none !important;
+}
+
+/* Host-owned CyTube nodes: flat inside the card, no sheet of their own. */
+.btfw-chat-panels__host #motdwrap,
+.btfw-chat-panels__host #motdrow,
+.btfw-chat-panels__host #pollwrap{
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+.btfw-chat-panels__host #togglemotd{
+  display: none !important;
+}
+.btfw-chat-panels__host .poll-controls{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: var(--btfw-space-2);
+}
+
+/* Chat-row buttons that open a panel. */
+.btfw-chatbtn--panel{
+  position: relative;
+}
+.btfw-chatbtn--panel.is-live{
+  color: var(--btfw-color-accent);
+}
+.btfw-chatbtn__badge{
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--btfw-color-accent);
+  color: var(--btfw-color-on-accent);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+/* Numeric badge collapses to a plain dot. */
+.btfw-chatbtn__badge:empty{
+  min-width: 8px;
+  height: 8px;
+  padding: 0;
+}
+.btfw-chatbtn__badge[hidden]{
+  display: none !important;
+}
+
+@media (max-width: 768px){
+  .btfw-chat-panels__card{
+    inset: 4px;
+  }
+  .btfw-chat-panels__host{
+    padding: 8px 10px;
+  }
+}

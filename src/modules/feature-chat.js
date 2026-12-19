@@ -368,6 +368,8 @@ const CHAT_ACTION_ORDER = [
   "#btfw-ct-open",
   "#btfw-chatcmds-btn",
   "#btfw-users-toggle",
+  "#btfw-btn-poll",
+  "#btfw-btn-motd",
   "#btfw-drink-counter",
   "#usercount"
 ];

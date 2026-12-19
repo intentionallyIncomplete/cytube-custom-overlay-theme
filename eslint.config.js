@@ -63,6 +63,7 @@ const esmModuleFiles = [
   "src/modules/feature-chat-username-colors.js",
   "src/modules/feature-navbar.js",
   "src/modules/feature-stack.js",
+  "src/modules/feature-chat-panels.js",
   "src/modules/feature-layout.js",
   "src/modules/feature-channel-theme-admin.js",
   "src/modules/feature-theme-settings.js",

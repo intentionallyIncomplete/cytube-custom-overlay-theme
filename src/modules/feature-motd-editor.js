@@ -457,67 +457,34 @@ BTFW.define("feature:motd-editor", [], async () => {
       return;
     }
 
-    const motdGroup = document.querySelector('.btfw-stack-item[data-bind="motd-group"]');
-    const header = motdGroup?.querySelector(".btfw-stack-item__header");
-    if (header) {
-      let slot = header.querySelector(".btfw-stack-header-actions");
-      if (!slot) {
-        slot = document.createElement("span");
-        slot.className = "btfw-stack-header-actions";
-        const arrows = header.querySelector(".btfw-stack-arrows");
-        if (arrows) arrows.parentNode.insertBefore(slot, arrows);
-        else header.appendChild(slot);
-      }
+    // The MOTD panel header slot (#269). Fall back to a plain button placed
+    // after the wrap when the panel shell is not mounted yet.
+    const slot = document.querySelector(".btfw-chat-panels__actions");
 
-      let btn = existingBtn;
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.id = "btfw-motd-editbtn";
-      }
-      btn.className = MOTD_EDIT_BTN_CLASS;
-      if (!btn.querySelector(".fa-plus")) btn.replaceChildren(...buildMotdEditBtnContent());
-      if (!btn._btfwMotdBound) {
-        btn._btfwMotdBound = true;
-        btn.addEventListener("click", openEditor);
-      }
-      if (btn.parentElement !== slot) slot.appendChild(btn);
-      if (existingRow && existingRow.parentElement) existingRow.remove();
-      return;
-    }
-
-    const motdWrap = $("#motdwrap") || $("#motd")?.closest(".well") || $("#btfw-leftpad");
-    const host = motdWrap?.parentNode;
-    if (!motdWrap || !host) return;
-
-    let row = existingRow;
-    if (!row) {
-      row = document.createElement("div");
-      const seedBtn = document.createElement("button");
-      seedBtn.id = "btfw-motd-editbtn";
-      seedBtn.className = "btfw-stack-header-btn";
-      seedBtn.append(...buildMotdEditBtnContent());
-      row.appendChild(seedBtn);
-    }
-
-    row.classList.add("buttons", "is-right", "btfw-motd-editrow");
-
-    if (!row.querySelector("#btfw-motd-editbtn")) {
-      const btn = document.createElement("button");
+    let btn = existingBtn;
+    if (!btn) {
+      btn = document.createElement("button");
       btn.id = "btfw-motd-editbtn";
-      btn.className = MOTD_EDIT_BTN_CLASS;
-      btn.append(...buildMotdEditBtnContent());
-      row.appendChild(btn);
     }
-
-    if (row.parentNode !== host || row.previousElementSibling !== motdWrap) {
-      host.insertBefore(row, motdWrap.nextSibling);
-    }
-
-    const btn = row.querySelector("#btfw-motd-editbtn");
-    if (btn && !btn._btfwMotdBound) {
+    btn.className = MOTD_EDIT_BTN_CLASS;
+    if (!btn.querySelector(".fa-plus")) btn.replaceChildren(...buildMotdEditBtnContent());
+    if (!btn._btfwMotdBound) {
       btn._btfwMotdBound = true;
       btn.addEventListener("click", openEditor);
     }
+
+    if (slot) {
+      if (btn.parentElement !== slot) slot.appendChild(btn);
+    } else {
+      const motdWrap = $("#motdwrap") || $("#motd")?.closest(".well") || $("#btfw-leftpad");
+      const parent = motdWrap?.parentNode;
+      if (!motdWrap || !parent) return;
+      if (btn.parentElement !== parent || btn.previousElementSibling !== motdWrap) {
+        parent.insertBefore(btn, motdWrap.nextSibling);
+      }
+    }
+
+    if (existingRow && existingRow.parentElement) existingRow.remove();
   }
 
   function scheduleInjectButton() {
@@ -531,10 +498,10 @@ BTFW.define("feature:motd-editor", [], async () => {
 
   function boot() {
     injectButton();
-    const stackRoot = document.getElementById("btfw-stack");
-    if (stackRoot) {
+    const shell = document.getElementById("btfw-chat-panels") || document.getElementById("btfw-stack");
+    if (shell) {
       const mo = new MutationObserver(() => scheduleInjectButton());
-      mo.observe(stackRoot, { childList: true, subtree: true });
+      mo.observe(shell, { childList: true, subtree: true });
     } else {
       const mo = new MutationObserver(() => scheduleInjectButton());
       mo.observe(document.body, { childList: true, subtree: false });

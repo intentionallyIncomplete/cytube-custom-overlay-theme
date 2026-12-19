@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getDefaultPollOpen, hasPollContent } from "../../src/lib/stack-poll-visibility.js";
+import { hasPollContent } from "../../src/lib/stack-poll-visibility.js";
 
 function mockDoc(selectors) {
   return {
@@ -33,12 +33,4 @@ describe("stack-poll-visibility", () => {
     assert.equal(hasPollContent(doc), false);
   });
 
-  it("test_getDefaultPollOpen_stored_overrides", () => {
-    assert.equal(getDefaultPollOpen(false, true), false);
-  });
-
-  it("test_getDefaultPollOpen_content_when_no_stored", () => {
-    assert.equal(getDefaultPollOpen(null, true), true);
-    assert.equal(getDefaultPollOpen(null, false), false);
-  });
 });

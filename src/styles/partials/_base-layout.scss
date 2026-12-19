@@ -438,21 +438,19 @@ body.btfw-desktop-scroll-enabled {
   overscroll-behavior: contain;
 }
 
-#btfw-grid.btfw-grid--vertical #btfw-stack .btfw-group-body {
-  padding: 6px 8px;
-  gap: 6px;
-}
-
+/* #269: the column is the queue alone — flush, hairline toolbar, no card. */
+#btfw-grid.btfw-grid--vertical #btfw-stack .btfw-group-body,
 #btfw-grid.btfw-grid--vertical #btfw-stack [data-bind="playlist-group"] .btfw-group-body {
-  padding: 6px 8px;
-  gap: 6px;
+  padding: 0;
+  gap: 0;
 }
 
 #btfw-grid.btfw-grid--vertical #btfw-stack [data-bind="playlist-group"] .btfw-plbar {
-  padding: 8px 10px !important;
+  padding: 8px 12px !important;
   margin: 0 !important;
   gap: 6px !important;
-  border-radius: 10px !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--btfw-surface-divider) !important;
   box-shadow: none !important;
 }
 
@@ -477,6 +475,6 @@ body.btfw-desktop-scroll-enabled {
 
 #btfw-grid.btfw-grid--vertical #btfw-stack [data-bind="playlist-group"] .btfw-group-body > #queuecontainer,
 #btfw-grid.btfw-grid--vertical #btfw-stack [data-bind="playlist-group"] .btfw-group-body > #queue {
-  padding: 4px 6px;
+  padding: 0 12px;
 }
 

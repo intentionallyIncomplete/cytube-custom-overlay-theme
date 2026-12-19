@@ -1,48 +1,38 @@
 /**
- * MOTD sub-domain of the feature stack (#228 Phase 2).
+ * MOTD panel domain (#269).
  *
- * Owns everything MOTD: structure normalization, content detection,
- * stack-panel adoption, visibility sync, observers, and the setMotd
- * socket handler (with re-sanitization of CyTube's raw paint).
- *
- * Extracted verbatim from src/modules/feature-stack.js — behavior-preserving.
- * The shared stack shell (createGroupItem, save) is injected via context.
+ * Owns everything MOTD: structure normalization, content detection, socket
+ * re-sanitization, and presentation into whatever host the shell gives it.
+ * It no longer builds a stack group — the panel is hosted by
+ * feature-chat-panels.js inside the chat-column popover, and the element is
+ * moved into that host once (never re-parented per open).
  */
 
 import { sanitizeHtml } from "../../lib/escape-html.js";
-import {
-  MOTD_VISIBILITY_KEY,
-  GROUPS,
-  getStoredVisibility,
-  saveStackOrder,
-  type StackGroup,
-  type StackPanelElement
-} from "../../lib/stack-core.js";
-import { getDefaultPollOpen } from "../../lib/stack-poll-visibility.js";
 
-/** Pieces of the shared stack shell the MOTD domain needs. */
-export interface StackMotdContext {
-  createGroupItem(group: StackGroup, elements: Element[]): HTMLElement | null;
-  /** Shell's ensureStack() — returns null before the stack exists. */
-  ensureStackRefs(): StackRefs | null;
+/** Shell callbacks the MOTD panel needs. */
+export interface MotdPanelContext {
+  /** Called when the MOTD text changes, so the shell can refresh its badge. */
+  onChange?: () => void;
 }
 
-/** Refs returned by the shell's ensureStack(). */
+/** Refs survived from the stack era; the panel no longer needs them. */
 export interface StackRefs {
   list: HTMLElement | null;
   footer: Element | null;
 }
 
-export interface StackMotdDomain {
+export interface MotdPanelDomain {
   isMotdHtmlEmpty(html?: string): boolean;
   hasMotdContent(doc?: Document): boolean;
   resolveMotdHost(doc?: Document): HTMLElement | null;
   normalizeMotdStructure(force?: boolean): { motdwrap: HTMLElement; motd: HTMLElement } | null;
-  ensureMotdStackPanel(refs: StackRefs | null): void;
-  syncMotdWrapVisibility(motdGroup?: Element | null): void;
-  scheduleMotdSync(refs: StackRefs | null): void;
-  wireMotdObservers(refs: StackRefs | null): void;
-  wireMotdSocket(refs: StackRefs | null): void;
+  /** Normalizes the structure and adopts #motdwrap into `hostEl` once. */
+  mount(hostEl: HTMLElement | null): boolean;
+  /** Toggles the empty/hidden state; returns whether there is content. */
+  syncVisibility(): boolean;
+  wireObservers(): void;
+  wireSocket(): void;
   applyMotdUpdate(html: string): void;
 }
 
@@ -150,42 +140,23 @@ function normalizeMotdStructure(force = false): { motdwrap: HTMLElement; motd: H
   return { motdwrap, motd };
 }
 
-export function createStackMotd(ctx: StackMotdContext): StackMotdDomain {
+export function createMotdPanel(ctx: MotdPanelContext = {}): MotdPanelDomain {
   let motdSyncTimer: ReturnType<typeof setTimeout> | null = null;
   let motdObserverWired = false;
   let motdSocketWired = false;
 
-  function ensureMotdStackPanel(refs: StackRefs | null): void {
+  function mount(hostEl: HTMLElement | null): boolean {
     normalizeMotdStructure();
-
     const motdwrap = document.getElementById("motdwrap");
-    if (!motdwrap) return;
-
-    const list = refs && refs.list;
-    if (!list) return;
-
-    let motdGroup = document.querySelector<StackPanelElement>('.btfw-stack-item[data-bind="motd-group"]');
-    if (!motdGroup) {
-      const group = GROUPS.find((g) => g.id === "motd-group");
-      if (!group) return;
-      motdGroup = ctx.createGroupItem(group, [motdwrap]);
-      if (motdGroup) {
-        list.appendChild(motdGroup);
-        saveStackOrder(list);
-      }
-    } else {
-      const body = motdGroup.querySelector(".btfw-group-body");
-      if (body && !body.contains(motdwrap)) {
-        body.appendChild(motdwrap);
-      }
+    if (motdwrap && hostEl && motdwrap.parentElement !== hostEl) {
+      hostEl.appendChild(motdwrap);
     }
-
-    syncMotdWrapVisibility(motdGroup);
+    return syncVisibility();
   }
 
-  function syncMotdWrapVisibility(motdGroup?: Element | null): void {
+  function syncVisibility(): boolean {
     const motdwrap = document.getElementById("motdwrap");
-    if (!motdwrap) return;
+    if (!motdwrap) return false;
 
     const hasContent = hasMotdContent();
     motdwrap.classList.toggle("btfw-motd-empty", !hasContent);
@@ -197,45 +168,31 @@ export function createStackMotd(ctx: StackMotdContext): StackMotdDomain {
       const motd = resolveMotdHost();
       if (motd) motd.style.removeProperty("display");
     }
+    return hasContent;
+  }
 
-    if (!motdGroup) {
-      motdGroup = document.querySelector('.btfw-stack-item[data-bind="motd-group"]');
-    }
-    if (motdGroup && hasContent) {
-      const stored = getStoredVisibility(MOTD_VISIBILITY_KEY);
-      const shouldOpen = getDefaultPollOpen(stored, true);
-      const panel = motdGroup as StackPanelElement;
-      if (panel._btfwSetOpenState) {
-        panel._btfwSetOpenState(shouldOpen, { persist: false });
-      } else {
-        panel.dataset.open = shouldOpen ? "true" : "false";
-        panel.classList.toggle("is-open", shouldOpen);
-      }
+  function scheduleSync(): void {
+    if (ctx.onChange) {
+      if (motdSyncTimer) clearTimeout(motdSyncTimer);
+      motdSyncTimer = setTimeout(() => {
+        motdSyncTimer = null;
+        syncVisibility();
+        ctx.onChange?.();
+      }, 50);
+    } else {
+      syncVisibility();
     }
   }
 
-  function scheduleMotdSync(refs: StackRefs | null): void {
-    if (motdSyncTimer) clearTimeout(motdSyncTimer);
-    motdSyncTimer = setTimeout(() => {
-      motdSyncTimer = null;
-      ensureMotdStackPanel(refs);
-    }, 50);
-  }
-
-  function wireMotdObservers(refs: StackRefs | null): void {
+  function wireObservers(): void {
     const motd = resolveMotdHost();
-    if (!motd) return;
-
-    if (!motdObserverWired) {
-      motdObserverWired = true;
-      const observer = new MutationObserver(() => {
-        scheduleMotdSync(refs);
-      });
-      observer.observe(motd, { childList: true, subtree: true, characterData: true });
-    }
+    if (!motd || motdObserverWired) return;
+    motdObserverWired = true;
+    const observer = new MutationObserver(() => scheduleSync());
+    observer.observe(motd, { childList: true, subtree: true, characterData: true });
   }
 
-  function wireMotdSocket(refs: StackRefs | null): void {
+  function wireSocket(): void {
     if (motdSocketWired || !window.socket || !window.socket.on) return;
     motdSocketWired = true;
     // CyTube's callbacks.js `setMotd` does `$("#motd").html(motd)` with the raw
@@ -255,12 +212,11 @@ export function createStackMotd(ctx: StackMotdContext): StackMotdDomain {
         const cleaned = sanitizeHtml(source);
         if (motd.innerHTML !== cleaned) motd.innerHTML = cleaned;
       }
-      scheduleMotdSync(refs);
+      scheduleSync();
     });
   }
 
   function applyMotdUpdate(html: string): void {
-    const refs = ctx.ensureStackRefs();
     const motdwrap = document.getElementById("motdwrap");
     if (motdwrap) delete motdwrap.dataset.btfwMotdNormalized;
     const resolved = normalizeMotdStructure(true);
@@ -270,7 +226,7 @@ export function createStackMotd(ctx: StackMotdContext): StackMotdDomain {
     }
     const csMotd = document.getElementById("cs-motdtext") as HTMLTextAreaElement | null;
     if (csMotd && typeof html === "string") csMotd.value = html;
-    if (refs) scheduleMotdSync(refs);
+    scheduleSync();
   }
 
   return {
@@ -278,11 +234,10 @@ export function createStackMotd(ctx: StackMotdContext): StackMotdDomain {
     hasMotdContent,
     resolveMotdHost,
     normalizeMotdStructure,
-    ensureMotdStackPanel,
-    syncMotdWrapVisibility,
-    scheduleMotdSync,
-    wireMotdObservers,
-    wireMotdSocket,
+    mount,
+    syncVisibility,
+    wireObservers,
+    wireSocket,
     applyMotdUpdate
   };
 }
