@@ -1,3 +1,10 @@
+# [1.35.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.34.0...v1.35.0) (2026-12-19)
+
+
+### Features
+
+* move MOTD and Poll to chat panels, flatten the playlist ([#270](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/270)) ([158387e](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/158387e91368b23172768354d54213bb7253c0e4)), closes [#motdwrap](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/motdwrap) [#pollwrap](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/pollwrap) [#btfw-stack](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/btfw-stack) [#268](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/268) [#268](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/268)
+
 # [1.34.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.33.0...v1.34.0) (2026-12-16)
 
 

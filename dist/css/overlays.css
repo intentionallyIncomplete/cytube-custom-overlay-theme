@@ -216,7 +216,6 @@
 #btfw-video-overlay .btfw-vo-adopted:hover {
   background: rgba(109, 77, 246, 0.82);
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(109, 77, 246, 0.36);
 }
 
 #btfw-video-overlay .btfw-vo-btn:hover i,
@@ -807,6 +806,276 @@
 
 .modal-card-body .field {
   margin-bottom: 1rem;
+}
+
+/* ---- MOTD editor hosted inside the chat panel (#269 follow-up) ---- */
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-background {
+  display: none;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card {
+  flex: 1 1 auto;
+  width: auto;
+  margin: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card-head {
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card-foot {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  gap: 8px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--btfw-surface-divider);
+}
+
+/* ---- MOTD editor WYSIWYG sizing inside the narrow panel ----
+   Summernote appends .note-editor next to #btfw-motd-editor, and several of its
+   parts carry their own widths/margins. Force the whole stack flush-left and
+   full-width so the content can't drift right inside the panel. */
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+#btfw-chat-panels > #btfw-motd-modal.btfw-motd-modal--inpanel .modal-card-body {
+  display: block !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#btfw-motd-modal #btfw-motd-editor {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+#btfw-motd-modal .note-editor,
+#btfw-motd-modal textarea.textarea {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  float: none !important;
+  box-sizing: border-box;
+}
+
+#btfw-motd-modal .note-editor .note-toolbar {
+  margin: 0 !important;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+#btfw-motd-modal .note-editor .note-editing-area {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+#btfw-motd-modal .note-editor .note-editable {
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  text-align: left !important;
+  direction: ltr !important;
+  box-sizing: border-box;
+}
+
+#btfw-motd-modal .note-editor .note-statusbar {
+  margin-left: 0 !important;
+}
+
+#btfw-motd-modal .note-editor .note-codable {
+  text-align: left !important;
+  direction: ltr !important;
+}
+
+#btfw-motd-modal textarea.textarea {
+  height: 100% !important;
+  min-height: 160px;
+  text-align: left;
+}
+
+/* ===== Chat Commands popover (#269) =====
+   Same anchored shell as the emotes/GIFs pickers. */
+#btfw-cmds-modal.btfw-cmds-pop {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: color-mix(in srgb, var(--btfw-overlay-bg) 96%, transparent 4%);
+  border: 0;
+  border-radius: var(--btfw-radius);
+  box-shadow: var(--btfw-overlay-shadow);
+  color: var(--btfw-color-text);
+  z-index: 6000;
+  overflow: hidden;
+}
+
+#btfw-cmds-modal .btfw-cmds-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#btfw-cmds-modal .btfw-cmds-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--btfw-surface-divider);
+}
+
+#btfw-cmds-modal .btfw-cmds-head-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#btfw-cmds-modal .btfw-cmds-close-x {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  padding: 2px 6px;
+  border-radius: var(--btfw-radius);
+  color: var(--btfw-color-text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#btfw-cmds-modal .btfw-cmds-close-x:hover,
+#btfw-cmds-modal .btfw-cmds-close-x:focus-visible {
+  color: var(--btfw-color-text);
+  background: var(--btfw-state-hover);
+  outline: none;
+}
+
+#btfw-cmds-modal .btfw-cmds-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+}
+
+#btfw-cmds-modal .btfw-cmds-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-top: 1px solid var(--btfw-surface-divider);
+}
+
+/* ===== GIF picker popover (#269) =====
+   Anchored above the chat bar, same as the emotes picker — not a centered
+   modal. */
+#btfw-gif-modal.btfw-gif-pop {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: color-mix(in srgb, var(--btfw-overlay-bg) 96%, transparent 4%);
+  border: 0;
+  border-radius: var(--btfw-radius);
+  box-shadow: var(--btfw-overlay-shadow);
+  color: var(--btfw-color-text);
+  z-index: 6000;
+  overflow: hidden;
+}
+
+#btfw-gif-modal .btfw-gif-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#btfw-gif-modal .btfw-gif-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--btfw-surface-divider);
+}
+
+#btfw-gif-modal .btfw-gif-head-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#btfw-gif-modal .btfw-gif-close-x {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  padding: 2px 6px;
+  border-radius: var(--btfw-radius);
+  color: var(--btfw-color-text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#btfw-gif-modal .btfw-gif-close-x:hover,
+#btfw-gif-modal .btfw-gif-close-x:focus-visible {
+  color: var(--btfw-color-text);
+  background: var(--btfw-state-hover);
+  outline: none;
+}
+
+#btfw-gif-modal .btfw-gif-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+}
+
+#btfw-gif-modal .btfw-gif-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-top: 1px solid var(--btfw-surface-divider);
 }
 
 /* ===== GIF modal grid ===== */
