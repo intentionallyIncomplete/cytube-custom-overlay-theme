@@ -145,6 +145,14 @@ BTFW.define("feature:stack", ["feature:layout"], async () => {
         }
       }
 
+      // The toolbar always sits above the queue, wherever CyTube rendered the
+      // container it was merged into (#269 follow-up).
+      const body = list.querySelector('[data-bind="playlist-group"] .btfw-stack-item__body');
+      const bar = document.getElementById("btfw-plbar");
+      if (body && bar && body.firstElementChild !== bar) {
+        body.insertBefore(bar, body.firstElementChild);
+      }
+
       attachFooter(refs.footer);
       dispatchStackVisibility();
     } finally {
