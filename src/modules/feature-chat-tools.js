@@ -282,12 +282,13 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
     const card = m.querySelector(".btfw-ct-card"); if (!card) return;
 
     if (window.BTFW_positionPopoverAboveChatBar) {
-      window.BTFW_positionPopoverAboveChatBar(card, {
-        widthPx: 420,
-        widthVw: 92,
-        maxHpx: 360,
-        maxHvh: 60
-      });
+      const opts = { widthPx: 500, widthVw: 92, maxHpx: 440, maxHvh: 68 };
+      const btn = document.getElementById("btfw-chattools-btn") || document.getElementById("btfw-ct-open");
+      if (window.BTFW_positionPopoverAboveButton && btn) {
+        window.BTFW_positionPopoverAboveButton(card, btn, opts);
+      } else if (window.BTFW_positionPopoverAboveChatBar) {
+        window.BTFW_positionPopoverAboveChatBar(card, opts);
+      }
       return;
     }
 
@@ -353,7 +354,8 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
     ensureMiniModal();
 
     const toolsBtn = $("#btfw-chattools-btn") || $("#btfw-ct-open");
-    if (toolsBtn) {
+    if (toolsBtn && !toolsBtn._btfwCtToggleBound) {
+      toolsBtn._btfwCtToggleBound = true;
       toolsBtn.title = toolsBtn.title || "Chat tools";
       if (!toolsBtn.getAttribute("aria-label")) {
         toolsBtn.setAttribute("aria-label", "Chat tools");
@@ -364,8 +366,8 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
         e.stopImmediatePropagation();
         const m = $("#btfw-ct-modal");
         const card = m?.querySelector?.(".btfw-ct-card");
-        const isOpen = !!(card && card.dataset.btfwPopoverState === "open");
-        if (isOpen) closeMiniModal(); else openMiniModal();
+        const state = card && card.dataset.btfwPopoverState;
+        if (state === "open" || state === "opening") closeMiniModal(); else openMiniModal();
       }, { capture: true });
     }
 

@@ -1,13 +1,11 @@
 /**
  * Playlist sub-domain of the feature stack (#228 Phase 2).
  *
- * Owns everything playlist: the merged playlist controls bar (btfw-plbar),
- * the add-media panel (tabs over #addfromurl / #searchcontrol), and the
- * panel-bar queue preview (upcoming entries + play/queue actions).
+ * Owns everything playlist: the merged playlist controls bar (btfw-plbar) and
+ * the add-media panel (tabs over #addfromurl / #searchcontrol).
  *
  * Extracted verbatim from src/modules/feature-stack.js — behavior-preserving.
- * Shell state the domain reads (the active flyout group) is injected via
- * context; templates are the src/lib/templates/stack.js namespace (#230).
+ * Templates are the src/lib/templates/stack.js namespace (#230).
  */
 
 /** Pieces of the shared stack shell the playlist domain needs. */
@@ -18,8 +16,6 @@ export interface StackPlaylistContext {
     addMediaButtonHtml(): string;
     playlistSearchButtonHtml(): string;
   };
-  /** Shell's active flyout group id, or null when no flyout is open. */
-  getActiveFlyoutGroup(): string | null;
 }
 
 export interface AddMediaUi {
@@ -42,13 +38,6 @@ export interface StackPlaylistDomain {
     actionsCluster: HTMLElement | null | undefined
   ): AddMediaUi | null;
   mergePlaylistControls(): void;
-  getQueueEntryUid(entry: HTMLElement | null | undefined): string | number | null;
-  playQueueEntry(uid: string | number | null | undefined): boolean;
-  queueMediaLink(url: string | null | undefined): boolean;
-  disconnectQueuePreviewObserver(): void;
-  ensureQueuePreviewObserver(hostEl: Element | null | undefined): void;
-  getUpcomingQueueEntries(limit?: number): HTMLElement[];
-  renderPlaylistQueuePreview(hostEl: Element | null | undefined): void;
 }
 
 const ADD_MEDIA_SECTIONS = [
@@ -538,158 +527,8 @@ export function createStackPlaylist(ctx: StackPlaylistContext): StackPlaylistDom
     controlsBar.dataset.btfwMerged = "1";
   }
 
-  function getQueueEntryUid(entry: HTMLElement | null | undefined): string | number | null {
-    if (!entry) return null;
-    const pluid = Array.from(entry.classList).find((cls) => cls.startsWith("pluid-"));
-    if (pluid) return pluid.slice("pluid-".length);
-    const jq = window.jQuery || window.$;
-    if (jq) {
-      const uid = jq(entry).data("uid");
-      if (uid != null && uid !== "") return uid as string | number;
-    }
-    return entry.dataset.uid || null;
-  }
-
-  function playQueueEntry(uid: string | number | null | undefined): boolean {
-    if (uid == null || uid === "") return false;
-    const sock = window.socket;
-    if (sock && typeof sock.emit === "function") {
-      sock.emit("jumpTo", uid);
-      return true;
-    }
-    const entry = document.querySelector(`#queue > .queue_entry.pluid-${uid}`);
-    const nativePlay = entry?.querySelector<HTMLButtonElement>(".qbtn-play");
-    if (nativePlay) {
-      nativePlay.click();
-      return true;
-    }
-    return false;
-  }
-
-  function queueMediaLink(url: string | null | undefined): boolean {
-    const trimmed = (url || "").trim();
-    if (!trimmed) return false;
-
-    const mediaurl = document.getElementById("mediaurl") as HTMLInputElement | null;
-    const queueNext = document.getElementById("queue_next") as HTMLButtonElement | null;
-    if (mediaurl && queueNext) {
-      mediaurl.value = trimmed;
-      if (!queueNext.disabled) {
-        queueNext.click();
-        return true;
-      }
-    }
-
-    if (typeof window.queue === "function" && mediaurl) {
-      mediaurl.value = trimmed;
-      window.queue("next", "url");
-      return true;
-    }
-
-    const sock = window.socket;
-    if (sock && typeof parseMediaLink === "function") {
-      try {
-        const data = parseMediaLink(trimmed);
-        if (data?.id != null && data?.type) {
-          sock.emit!("queue", { id: data.id, type: data.type, pos: "next", temp: false });
-          return true;
-        }
-      } catch (_) {}
-    }
-    return false;
-  }
-
-  let queuePreviewObserver: MutationObserver | null = null;
-  let queuePreviewHost: Element | null = null;
-
-  function disconnectQueuePreviewObserver(): void {
-    if (queuePreviewObserver) {
-      try { queuePreviewObserver.disconnect(); } catch (_) {}
-      queuePreviewObserver = null;
-    }
-    queuePreviewHost = null;
-  }
-
-  function ensureQueuePreviewObserver(hostEl: Element | null | undefined): void {
-    if (!hostEl || queuePreviewHost === hostEl) return;
-    disconnectQueuePreviewObserver();
-    const queue = document.getElementById("queue");
-    if (!queue) return;
-    queuePreviewHost = hostEl;
-    queuePreviewObserver = new MutationObserver(() => {
-      if (hostEl.isConnected && ctx.getActiveFlyoutGroup() === "playlist-group") {
-        renderPlaylistQueuePreview(hostEl);
-      }
-    });
-    queuePreviewObserver.observe(queue, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-  }
-
-  function getUpcomingQueueEntries(limit = 5): HTMLElement[] {
-    const queue = document.getElementById("queue");
-    if (!queue) return [];
-    const entries = Array.from(queue.querySelectorAll<HTMLElement>(":scope > .queue_entry"));
-    const activeIdx = entries.findIndex((el) =>
-      el.classList.contains("queue_active") || el.classList.contains("playing")
-    );
-    const start = activeIdx >= 0 ? activeIdx + 1 : 0;
-    return entries.slice(start, start + limit);
-  }
-
-  function renderPlaylistQueuePreview(hostEl: Element | null | undefined): void {
-    if (!hostEl) return;
-    const entries = getUpcomingQueueEntries(5);
-    hostEl.replaceChildren();
-    if (!entries.length) {
-      const empty = document.createElement("p");
-      empty.className = "btfw-panel-playlist__empty";
-      empty.textContent = "No upcoming videos";
-      hostEl.appendChild(empty);
-      return;
-    }
-
-    entries.forEach((entry) => {
-      const item = document.createElement("div");
-      item.className = "btfw-panel-playlist__item";
-
-      const title = document.createElement("span");
-      title.className = "btfw-panel-playlist__title";
-      title.textContent = (entry.querySelector(".qe_title")?.textContent || "Untitled").trim();
-
-      const meta = document.createElement("span");
-      meta.className = "btfw-panel-playlist__meta";
-      meta.textContent = (entry.querySelector(".qe_time")?.textContent || "").trim();
-
-      const actions = document.createElement("div");
-      actions.className = "btfw-panel-playlist__actions";
-
-      const uid = getQueueEntryUid(entry);
-      if (uid != null && uid !== "") {
-        const play = document.createElement("button");
-        play.type = "button";
-        play.className = "btfw-panel-playlist__play";
-        play.textContent = "Play";
-        play.dataset.queueUid = String(uid);
-        const nativePlay = entry?.querySelector(".qbtn-play");
-        if (!nativePlay && !(window.socket && typeof window.socket.emit === "function")) {
-          play.disabled = true;
-        }
-        actions.appendChild(play);
-      }
-
-      item.append(title, meta, actions);
-      hostEl.appendChild(item);
-    });
-  }
-
   return {
     ensureAddMediaUI,
-    mergePlaylistControls,
-    getQueueEntryUid,
-    playQueueEntry,
-    queueMediaLink,
-    disconnectQueuePreviewObserver,
-    ensureQueuePreviewObserver,
-    getUpcomingQueueEntries,
-    renderPlaylistQueuePreview
+    mergePlaylistControls
   };
 }

@@ -65,39 +65,6 @@ export function addMediaPanelHtml() {
       `;
 }
 
-export function stackGroupHeaderHtml(title) {
-  return safeHtml`
-      <span class="btfw-stack-item__title">${title}</span>
-      <div class="btfw-stack-header-toolbar">
-        <span class="btfw-stack-header-actions"></span>
-        <span class="btfw-stack-arrows">
-          <button type="button" class="btfw-arrow btfw-up" aria-label="Move panel up">↑</button>
-          <button type="button" class="btfw-arrow btfw-down" aria-label="Move panel down">↓</button>
-        </span>
-      </div>
-    `;
-}
-
-export function panelsMenuButtonHtml() {
-  return '<span class="btfw-panels-menu-btn__label">Panels</span>';
-}
-
-export function panelUndockIconHtml() {
-  return '<i class="fa fa-thumb-tack" aria-hidden="true"></i>';
-}
-
-export function playlistAddFormHtml() {
-  return `
-      <label class="btfw-panel-playlist__link-label">
-        <span class="btfw-panel-playlist__link-caption">Link</span>
-        <input type="url" class="btfw-panel-playlist__link-input input is-small" placeholder="https://..." autocomplete="off" required>
-      </label>
-      <div class="btfw-panel-playlist__add-actions">
-        <button type="submit" class="button is-small is-primary btfw-panel-playlist__submit">Add to queue</button>
-      </div>
-    `;
-}
-
 export function addMediaButtonHtml() {
   return `<span data-btfw-icon-slot="stack-add-media" aria-hidden="true"><i class="fa fa-plus"></i></span><span>Add media</span>`;
 }

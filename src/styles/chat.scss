@@ -1,3 +1,5 @@
+@use "partials/chat-panels";
+
 #messagebuffer {
   contain: layout style paint;
   content-visibility: auto;

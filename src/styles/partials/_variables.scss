@@ -9,7 +9,6 @@ $btfw-chat-max: 30vw;
 $btfw-split-width: 8px;
 $btfw-video-share: 0.55;
 $btfw-stack-max-h: 45%;
-$btfw-stack-header-min-h: 36px;
 $btfw-navbar-height: 52px;
 
 // Theme fallbacks when channel theme vars are unset
@@ -30,7 +29,6 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-primary-budget: calc(var(--btfw-viewport-h) - var(--btfw-top-effective) - var(--btfw-gap));
     --btfw-video-share: #{$btfw-video-share};
     --btfw-stack-max-h: #{$btfw-stack-max-h};
-    --btfw-stack-header-min-h: #{$btfw-stack-header-min-h};
     --btfw-video-max-h: min(
       calc(var(--btfw-primary-budget) * var(--btfw-video-share)),
       calc((100vw - var(--btfw-chat-min, 320px) - var(--btfw-split-width, 8px) - var(--btfw-gap) * 2) * 9 / 16)
@@ -83,11 +81,6 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-glass-shadow:
       0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 38%, transparent 62%);
     --btfw-stack-gap: calc(var(--btfw-gap) + 2px);
-    --btfw-stack-glass-bg: color-mix(in srgb, var(--btfw-color-panel) 26%, transparent 74%);
-    --btfw-stack-glass-bg-nested: color-mix(in srgb, var(--btfw-color-panel) 16%, transparent 84%);
-    --btfw-stack-glass-shadow: 0 4px 12px color-mix(in srgb, var(--btfw-color-bg) 14%, transparent 86%);
-    --btfw-stack-header-bg: color-mix(in srgb, var(--btfw-color-accent) 6%, transparent 94%);
-    --btfw-stack-surface-highlight: color-mix(in srgb, var(--btfw-color-text) 5%, transparent 95%);
     --btfw-scrollbar-thumb: color-mix(in srgb, var(--btfw-color-text) 22%, transparent 78%);
     --btfw-scrollbar-thumb-hover: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%);
     --btfw-chip-bg: color-mix(in srgb, var(--btfw-color-accent) 20%, transparent 80%);

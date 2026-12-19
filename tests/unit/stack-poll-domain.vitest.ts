@@ -1,20 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createStackPoll,
-  type StackPollContext,
-  type StackPollSyncOptions
-} from "../../src/modules/stack/stack-poll";
-import type { StackRefs } from "../../src/modules/stack/stack-motd";
+import { createPollPanel, type PollPanelContext } from "../../src/modules/stack/stack-poll";
 
 /**
- * Unit tests for the extracted poll stack sub-domain (#228 Phase 2, #234).
+ * Unit tests for the poll panel domain (#228 Phase 2, #234, #269).
  *
- * Covers the sync surface the shell relies on: pollwrap decoupling from the
- * playlist DOM (parking), poll button relocation, wrap visibility sync
- * (idle vs content, drawer state), panel visibility sync (force-open through
- * the _btfwSetOpenState hook), the debounced sync scheduler, and the
- * newPoll/closePoll socket handlers.
+ * Covers the surface feature-chat-panels relies on: pollwrap decoupling from
+ * the playlist DOM (parking), poll button relocation, adoption into a host
+ * (mount), idle-vs-content visibility sync, the debounced onChange
+ * notification, and the newPoll/closePoll socket handlers.
  */
 
 // ---- fakes ---------------------------------------------------------------
@@ -204,11 +198,8 @@ function makeDoc(
   };
 }
 
-function defaultCtx(overrides: Partial<StackPollContext> = {}): StackPollContext {
-  return {
-    createGroupItem: () => null,
-    ...overrides
-  };
+function defaultCtx(overrides: Partial<PollPanelContext> = {}): PollPanelContext {
+  return { ...overrides };
 }
 
 // ---- env hooks -----------------------------------------------------------
@@ -251,20 +242,20 @@ function setGlobalWindow(next: unknown): void {
 
 describe("stack-poll domain: detachPollWrapFromPlaylist", () => {
   it("returns null when pollwrap is missing", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     setGlobalDoc(makeDoc({ pollwrap: null }));
     expect(poll.detachPollWrapFromPlaylist()).toBeNull();
   });
 
   it("leaves pollwrap alone when it is not inside the playlist DOM", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     const pollWrap = makeEl("pollwrap");
     setGlobalDoc(makeDoc({ pollwrap: pollWrap }));
     expect(poll.detachPollWrapFromPlaylist()).toBe(pollWrap);
   });
 
   it("parks pollwrap in a hidden parking div when it lives inside the playlist row", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     const pollWrap = makeEl("pollwrap");
     pollWrap.closest = (sel: string) =>
       sel === "#playlistrow, #playlistwrap, #queuecontainer, [data-bind=\"playlist-group\"]" ? makeEl("playlistrow") : null;
@@ -281,7 +272,7 @@ describe("stack-poll domain: detachPollWrapFromPlaylist", () => {
   });
 
   it("reuses an existing parking div", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     const pollWrap = makeEl("pollwrap");
     pollWrap.closest = () => makeEl("playlistrow");
     const parking = makeEl("btfw-poll-parking");
@@ -296,7 +287,7 @@ describe("stack-poll domain: detachPollWrapFromPlaylist", () => {
 
 describe("stack-poll domain: movePollButton", () => {
   it("moves poll buttons into a .poll-controls container inside pollwrap", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     const leftControls = makeEl("leftcontrols");
     const pollWrap = makeEl("pollwrap");
     const btn1 = makeEl("newpollbtn");
@@ -320,7 +311,7 @@ describe("stack-poll domain: movePollButton", () => {
   });
 
   it("no-ops when either side of the move is missing", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     setGlobalDoc(makeDoc({ leftcontrols: null, pollwrap: null }));
     poll.movePollButton();
     expect(true).toBe(true);
@@ -329,190 +320,108 @@ describe("stack-poll domain: movePollButton", () => {
 
 describe("stack-poll domain: syncPollWrapVisibility", () => {
   it("marks the wrap idle + hidden when there is no poll content", () => {
-    const poll = createStackPoll(defaultCtx());
+    const poll = createPollPanel(defaultCtx());
     const pollWrap = makeEl("pollwrap");
     setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(null)));
 
-    poll.syncPollWrapVisibility();
+    poll.syncVisibility();
     expect(pollWrap.classList.contains("btfw-poll-idle")).toBe(true);
     expect(pollWrap.getAttribute("hidden")).toBeDefined();
     expect(pollWrap.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("restores the wrap when poll content exists and it is in a drawer", () => {
-    const poll = createStackPoll(defaultCtx());
+  it("restores the wrap when poll content exists", () => {
+    const poll = createPollPanel(defaultCtx());
     const pollWrap = makeEl("pollwrap");
-    // In the drawer: closest matches the drawer host
-    pollWrap.closest = (sel: string) => (sel === ".btfw-panel-container__host" ? makeEl("host") : null);
     setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(makeEl("well"))));
 
-    poll.syncPollWrapVisibility();
+    poll.syncVisibility();
     expect(pollWrap.classList.contains("btfw-poll-idle")).toBe(false);
     expect(pollWrap.getAttribute("hidden")).toBeNull();
     expect(pollWrap.getAttribute("aria-hidden")).toBe("false");
   });
+});
 
-  it("hides the wrap even in a drawer when content is missing", () => {
-    const poll = createStackPoll(defaultCtx());
+describe("poll panel: mount", () => {
+  it("adopts #pollwrap into the given host once", () => {
+    const poll = createPollPanel();
     const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = (sel: string) => (sel === ".btfw-panel-container__host" ? makeEl("host") : null);
+    pollWrap.closest = () => null;
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }));
+    const host = makeEl("host");
+
+    poll.mount(host as unknown as HTMLElement);
+    expect(host.children).toContain(pollWrap);
+    poll.mount(host as unknown as HTMLElement);
+    expect(host.children.filter((c) => c === pollWrap)).toHaveLength(1);
+  });
+
+  it("survives a missing host", () => {
+    const poll = createPollPanel();
+    const pollWrap = makeEl("pollwrap");
+    pollWrap.closest = () => null;
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }));
+    expect(() => poll.mount(null)).not.toThrow();
+  });
+});
+
+describe("poll panel: debounced change notification", () => {
+  it("coalesces repeated sync requests into one onChange", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const poll = createPollPanel({ onChange });
+    const pollWrap = makeEl("pollwrap");
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }));
+
+    poll.wireSocket();
+    poll.wireSocket();
+    vi.advanceTimersByTime(60);
+    expect(onChange).toHaveBeenCalledTimes(0);
+  });
+
+  it("reports forceOpen for newPoll and not for closePoll", () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    const poll = createPollPanel({ onChange });
+    const pollWrap = makeEl("pollwrap");
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }));
+
+    const handlers = new Map<string, () => void>();
+    setGlobalWindow({ socket: { on: (ev: string, fn: () => void) => void handlers.set(ev, fn) } });
+    poll.wireSocket();
+
+    handlers.get("newPoll")!();
+    vi.advanceTimersByTime(60);
+    expect(onChange).toHaveBeenLastCalledWith({ forceOpen: true });
+
+    handlers.get("closePoll")!();
+    vi.advanceTimersByTime(60);
+    expect(onChange).toHaveBeenLastCalledWith({ forceOpen: false });
+  });
+});
+
+describe("poll panel: liveVoteCount", () => {
+  it("reads an explicit total when present", () => {
+    const poll = createPollPanel();
+    const pollWrap = makeEl("pollwrap");
+    const total = makeEl("polltotal");
+    total.textContent = "7";
+    pollWrap.querySelector = (sel: string) => (sel.includes("poll-total") ? total : null);
+    pollWrap.querySelectorAll = () => [];
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(makeEl("well"))));
+
+    expect(poll.liveVoteCount()).toBe(7);
+  });
+
+  it("returns null with no counter elements and with no live poll", () => {
+    const poll = createPollPanel();
+    const pollWrap = makeEl("pollwrap");
+    pollWrap.querySelector = () => null;
+    pollWrap.querySelectorAll = () => [];
+    setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(makeEl("well"))));
+    expect(poll.liveVoteCount()).toBeNull();
+
     setGlobalDoc(makeDoc({ pollwrap: pollWrap }, withPollContent(null)));
-
-    poll.syncPollWrapVisibility();
-    expect(pollWrap.classList.contains("btfw-poll-idle")).toBe(true);
-    expect(pollWrap.getAttribute("hidden")).toBeDefined();
+    expect(poll.liveVoteCount()).toBeNull();
   });
 });
-
-describe("stack-poll domain: syncPollPanelVisibility", () => {
-  function docWithGroupAndWrap(group: FakeEl | null, pollWrap: FakeEl | null): FakeDoc {
-    return makeDoc(
-      { pollwrap: pollWrap },
-      { '.btfw-stack-item[data-bind="poll-group"]': group }
-    );
-  }
-
-  it("unhides the poll group and force-opens through the open-state hook", () => {
-    let opened: { open: boolean; opts: unknown } | null = null;
-    const poll = createStackPoll(defaultCtx());
-    const group = makeEl("poll-group");
-    (group as unknown as { _btfwSetOpenState: (o: boolean, opts: unknown) => void })._btfwSetOpenState = (
-      o: boolean,
-      opts: unknown
-    ) => {
-      opened = { open: o, opts };
-    };
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = () => null; // not in playlist -> no parking
-    setGlobalDoc(docWithGroupAndWrap(group, pollWrap));
-
-    poll.syncPollPanelVisibility(refs(), { forceOpen: true });
-    expect(group.hidden).toBe(false);
-    expect(group.getAttribute("hidden")).toBeNull();
-    expect(opened).toEqual({ open: true, opts: { persist: false } });
-  });
-
-  it("falls back to dataset.open when the group has no open-state hook", () => {
-    const poll = createStackPoll(defaultCtx());
-    const group = makeEl("poll-group");
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = () => null;
-    setGlobalDoc(docWithGroupAndWrap(group, pollWrap));
-
-    poll.syncPollPanelVisibility(refs(), { forceOpen: true });
-    expect(group.dataset.open).toBe("true");
-    expect(group.classList.contains("is-open")).toBe(true);
-  });
-
-  it("no-ops safely when no poll group exists", () => {
-    const poll = createStackPoll(defaultCtx());
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = () => null;
-    setGlobalDoc(docWithGroupAndWrap(null, pollWrap));
-    poll.syncPollPanelVisibility(refs());
-    expect(true).toBe(true);
-  });
-});
-
-describe("stack-poll domain: schedulePollSync", () => {
-  it("debounces repeated calls into a single visibility sync and applies options", () => {
-    let opened: { open: boolean; opts: unknown } | null = null;
-    let syncs = 0;
-    const poll = createStackPoll(defaultCtx());
-    const group = makeEl("poll-group");
-    (group as unknown as { _btfwSetOpenState: (o: boolean, opts: unknown) => void })._btfwSetOpenState = (
-      o: boolean,
-      opts: unknown
-    ) => {
-      opened = { open: o, opts };
-      syncs += 1;
-    };
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = () => null;
-    setGlobalDoc(makeDoc(
-      { pollwrap: pollWrap },
-      { '.btfw-stack-item[data-bind="poll-group"]': group }
-    ));
-
-    vi.useFakeTimers();
-    const opts = { forceOpen: true } as StackPollSyncOptions;
-    poll.schedulePollSync(refs(), opts);
-    poll.schedulePollSync(refs(), opts);
-    vi.advanceTimersByTime(60);
-    expect(syncs).toBe(1); // debounced to a single execution
-    expect(opened).toEqual({ open: true, opts: { persist: false } });
-    vi.advanceTimersByTime(100);
-    expect(syncs).toBe(1); // and no trailing execution
-  });
-});
-
-describe("stack-poll domain: wirePollSocket", () => {
-  function docWithGroupAndWrap(group: FakeEl | null, pollWrap: FakeEl | null): FakeDoc {
-    return makeDoc(
-      { pollwrap: pollWrap },
-      { '.btfw-stack-item[data-bind="poll-group"]': group }
-    );
-  }
-
-  it("force-opens the group on newPoll; closePoll syncs visibility without force-closing", () => {
-    const poll = createStackPoll(defaultCtx());
-    const group = makeEl("poll-group");
-    const openStates: boolean[] = [];
-    (group as unknown as { _btfwSetOpenState: (o: boolean, opts: unknown) => void })._btfwSetOpenState = (
-      o: boolean,
-      _opts: unknown
-    ) => {
-      openStates.push(o);
-    };
-    const pollWrap = makeEl("pollwrap");
-    pollWrap.closest = () => null;
-    setGlobalDoc(docWithGroupAndWrap(group, pollWrap));
-
-    const handlers = new Map<string, (payload: unknown) => void>();
-    const socket = { on: (event: string, handler: (payload: unknown) => void) => void handlers.set(event, handler) };
-    setGlobalWindow({ socket });
-
-    poll.wirePollSocket(refs());
-    expect(handlers.has("newPoll")).toBe(true);
-    expect(handlers.has("closePoll")).toBe(true);
-
-    vi.useFakeTimers();
-    handlers.get("newPoll")?.({});
-    vi.advanceTimersByTime(60);
-    expect(openStates).toEqual([true]);
-
-    // closePoll runs a non-forced sync: the module un-hides the group but
-    // deliberately leaves the open state alone (characterization as-is).
-    handlers.get("closePoll")?.({});
-    vi.advanceTimersByTime(60);
-    expect(openStates).toEqual([true]);
-    expect(group.hidden).toBe(false);
-    expect(group.getAttribute("hidden")).toBeNull();
-  });
-
-  it("wires the socket only once", () => {
-    const poll = createStackPoll(defaultCtx());
-    setGlobalDoc(makeDoc({ pollwrap: null }));
-    const handlers = new Map<string, unknown>();
-    const socket = {
-      on: (event: string, handler: (_p: unknown) => void) => void handlers.set(event, handler)
-    };
-    const refsValue = refs();
-    setGlobalWindow({ socket });
-
-    poll.wirePollSocket(refsValue);
-    poll.wirePollSocket(refsValue);
-    let newPollCount = 0;
-    for (const key of handlers.keys()) if (key === "newPoll") newPollCount += 1;
-    expect(newPollCount).toBe(1);
-  });
-});
-
-// ---- helpers -------------------------------------------------------------
-
-function refs(): StackRefs {
-  return {
-    list: makeEl("list") as unknown as HTMLElement,
-    footer: null
-  };
-}

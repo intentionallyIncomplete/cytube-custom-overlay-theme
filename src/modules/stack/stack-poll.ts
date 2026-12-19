@@ -1,44 +1,34 @@
 /**
- * Poll sub-domain of the feature stack (#228 Phase 2).
+ * Poll panel domain (#269).
  *
  * Owns everything poll: decoupling #pollwrap from the playlist DOM, poll
- * button relocation, stack-panel adoption, visibility sync, the debounced
- * sync scheduler, DOM observers, and the newPoll/closePoll socket handlers.
- *
- * Extracted verbatim from src/modules/feature-stack.js — behavior-preserving.
- * The shared stack shell (createGroupItem) is injected via context.
+ * button relocation, visibility sync, the debounced sync scheduler, DOM
+ * observers, and the newPoll/closePoll socket handlers. It no longer builds a
+ * stack group — feature-chat-panels.js hosts the panel in the chat-column
+ * popover and mounts #pollwrap into that host once.
  */
 
-import {
-  GROUPS,
-  saveStackOrder,
-  type StackGroup,
-  type StackPanelElement
-} from "../../lib/stack-core.js";
 import { hasPollContent } from "../../lib/stack-poll-visibility.js";
-import type { StackRefs } from "./stack-motd.js";
 
-/** Pieces of the shared stack shell the poll domain needs. */
-export interface StackPollContext {
-  createGroupItem(group: StackGroup, elements: Element[]): HTMLElement | null;
+/** Shell callbacks the poll panel needs. */
+export interface PollPanelContext {
+  /** Fired for every poll change so the shell can refresh its button state. */
+  onChange?: (opts: { forceOpen: boolean }) => void;
 }
 
-export interface StackPollSyncOptions {
-  forceOpen?: boolean;
-}
-
-export interface StackPollDomain {
+export interface PollPanelDomain {
   detachPollWrapFromPlaylist(): HTMLElement | null;
   movePollButton(): void;
-  ensurePollStackPanel(refs: StackRefs | null): void;
-  syncPollPanelVisibility(refs: StackRefs | null, options?: StackPollSyncOptions): void;
-  schedulePollSync(refs: StackRefs | null, options?: StackPollSyncOptions): void;
-  wirePollObservers(refs: StackRefs | null): void;
-  wirePollSocket(refs: StackRefs | null): void;
-  syncPollWrapVisibility(): void;
+  /** Adopts #pollwrap into `hostEl` once and syncs its idle state. */
+  mount(hostEl: HTMLElement | null): void;
+  syncVisibility(): void;
+  wireObservers(): void;
+  wireSocket(): void;
+  /** Total votes reported by the poll wrap, when it exposes a number. */
+  liveVoteCount(): number | null;
 }
 
-export function createStackPoll(ctx: StackPollContext): StackPollDomain {
+export function createPollPanel(ctx: PollPanelContext = {}): PollPanelDomain {
   let pollSyncTimer: ReturnType<typeof setTimeout> | null = null;
   let pollObserverWired = false;
   let pollSocketWired = false;
@@ -64,77 +54,70 @@ export function createStackPoll(ctx: StackPollContext): StackPollDomain {
     return pollWrap;
   }
 
-  function ensurePollStackPanel(refs: StackRefs | null): void {
+  function mount(hostEl: HTMLElement | null): void {
+    const pollWrap = detachPollWrapFromPlaylist();
+    if (pollWrap && hostEl && pollWrap.parentElement !== hostEl) {
+      hostEl.appendChild(pollWrap);
+    }
+    movePollButton();
+    syncVisibility();
+  }
+
+  function syncVisibility(): void {
     const pollWrap = document.getElementById("pollwrap");
     if (!pollWrap) return;
-
-    const overlayState = pollWrap.dataset && pollWrap.dataset.btfwPollOverlay;
-    const attrState = pollWrap.getAttribute && pollWrap.getAttribute("data-btfw-poll-overlay");
-    if (overlayState === "video" || attrState === "video") return;
-
-    detachPollWrapFromPlaylist();
-    movePollButton();
-
-    const list = refs && refs.list;
-    if (!list) return;
-
-    let pollGroup = document.querySelector<StackPanelElement>('.btfw-stack-item[data-bind="poll-group"]');
-    if (!pollGroup) {
-      const group = GROUPS.find((g) => g.id === "poll-group");
-      if (!group) return;
-      pollGroup = ctx.createGroupItem(group, [pollWrap]);
-      if (pollGroup) {
-        list.appendChild(pollGroup);
-        saveStackOrder(list);
-      }
-      return;
-    }
-
-    const body = pollGroup.querySelector(".btfw-group-body");
-    if (body && !body.contains(pollWrap)) {
-      body.appendChild(pollWrap);
-    }
-
-    const playlistGroup = document.querySelector('.btfw-stack-item[data-bind="playlist-group"]');
-    if (playlistGroup && playlistGroup.contains(pollWrap) && body) {
-      body.appendChild(pollWrap);
-    }
+    const idle = !hasPollContent();
+    pollWrap.classList.toggle("btfw-poll-idle", idle);
+    pollWrap.toggleAttribute("hidden", idle);
+    pollWrap.setAttribute("aria-hidden", idle ? "true" : "false");
   }
 
-  function syncPollPanelVisibility(refs: StackRefs | null, options: StackPollSyncOptions = {}): void {
-    ensurePollStackPanel(refs);
-    syncPollWrapVisibility();
-
-    const group = document.querySelector<StackPanelElement>('.btfw-stack-item[data-bind="poll-group"]');
-    if (!group) return;
-
-    group.hidden = false;
-    group.removeAttribute("hidden");
-
-    if (options.forceOpen && group._btfwSetOpenState) {
-      group._btfwSetOpenState(true, { persist: false });
-    } else if (options.forceOpen) {
-      group.dataset.open = "true";
-      group.classList.add("is-open");
-    }
-  }
-
-  function schedulePollSync(refs: StackRefs | null, options: StackPollSyncOptions = {}): void {
+  function scheduleSync(opts: { forceOpen: boolean } = { forceOpen: false }): void {
     if (pollSyncTimer) clearTimeout(pollSyncTimer);
     pollSyncTimer = setTimeout(() => {
       pollSyncTimer = null;
-      syncPollPanelVisibility(refs, options);
+      syncVisibility();
+      ctx.onChange?.(opts);
     }, 50);
   }
 
-  function wirePollObservers(refs: StackRefs | null): void {
+  function liveVoteCount(): number | null {
+    const wrap = document.getElementById("pollwrap");
+    if (!wrap || !hasPollContent()) return null;
+
+    // Prefer an explicit total if a theme/plugin exposes one, then fall back to
+    // summing per-option counters. CyTube's own markup has changed shape over
+    // versions, so every read is guarded and a miss simply returns null
+    // (the badge then shows a dot without a number).
+    const total = wrap.querySelector("[data-poll-total], .btfw-poll-total, #polltotal");
+    if (total) {
+      const n = parseInt((total.getAttribute("data-poll-total") || total.textContent || "").trim(), 10);
+      if (Number.isFinite(n)) return n;
+    }
+
+    const counters = wrap.querySelectorAll("[data-votes], .poll-votecount, .poll-votes");
+    if (!counters.length) return null;
+    let sum = 0;
+    let seen = false;
+    counters.forEach((el) => {
+      const raw = (el.getAttribute("data-votes") || el.textContent || "").trim();
+      const n = parseInt(raw, 10);
+      if (Number.isFinite(n)) {
+        sum += n;
+        seen = true;
+      }
+    });
+    return seen ? sum : null;
+  }
+
+  function wireObservers(): void {
     if (pollObserverWired) return;
     const pollWrap = document.getElementById("pollwrap");
     if (!pollWrap) return;
     pollObserverWired = true;
 
     const observer = new MutationObserver(() => {
-      schedulePollSync(refs, { forceOpen: hasPollContent() });
+      scheduleSync({ forceOpen: hasPollContent() });
     });
     observer.observe(pollWrap, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
 
@@ -142,32 +125,16 @@ export function createStackPoll(ctx: StackPollContext): StackPollDomain {
     if (newPollBtn && !newPollBtn.dataset.btfwPollSync) {
       newPollBtn.dataset.btfwPollSync = "1";
       newPollBtn.addEventListener("click", () => {
-        schedulePollSync(refs, { forceOpen: true });
+        scheduleSync({ forceOpen: true });
       });
     }
   }
 
-  function wirePollSocket(refs: StackRefs | null): void {
+  function wireSocket(): void {
     if (pollSocketWired || !window.socket || !window.socket.on) return;
     pollSocketWired = true;
-    window.socket.on("newPoll", () => schedulePollSync(refs, { forceOpen: true }));
-    window.socket.on("closePoll", () => schedulePollSync(refs));
-  }
-
-  function syncPollWrapVisibility(): void {
-    const pollWrap = document.getElementById("pollwrap");
-    if (!pollWrap) return;
-    const inDrawer = !!pollWrap.closest(".btfw-panel-container__host");
-    const idle = !hasPollContent();
-    if (inDrawer && !idle) {
-      pollWrap.classList.remove("btfw-poll-idle");
-      pollWrap.removeAttribute("hidden");
-      pollWrap.setAttribute("aria-hidden", "false");
-      return;
-    }
-    pollWrap.classList.toggle("btfw-poll-idle", idle);
-    pollWrap.toggleAttribute("hidden", idle);
-    pollWrap.setAttribute("aria-hidden", idle ? "true" : "false");
+    window.socket.on("newPoll", () => scheduleSync({ forceOpen: true }));
+    window.socket.on("closePoll", () => scheduleSync({ forceOpen: false }));
   }
 
   function movePollButton(): void {
@@ -201,11 +168,10 @@ export function createStackPoll(ctx: StackPollContext): StackPollDomain {
   return {
     detachPollWrapFromPlaylist,
     movePollButton,
-    ensurePollStackPanel,
-    syncPollPanelVisibility,
-    schedulePollSync,
-    wirePollObservers,
-    wirePollSocket,
-    syncPollWrapVisibility
+    mount,
+    syncVisibility,
+    wireObservers,
+    wireSocket,
+    liveVoteCount
   };
 }

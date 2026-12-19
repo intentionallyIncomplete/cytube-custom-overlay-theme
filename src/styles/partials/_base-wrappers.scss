@@ -61,7 +61,8 @@
 
 #btfw-theme-modal .modal-card,
 #btfw-theme-modal .btfw-theme-modal-card{
-  width: min(920px, 94vw);
+  width: min(1040px, 94vw);
+  max-width: min(1040px, 94vw);
   max-height: min(90vh, 900px);
   display: flex;
   flex-direction: column;
@@ -81,17 +82,19 @@
 }
 
 #btfw-theme-modal .modal-card-title{
-  font-size: 1.25rem;
-  letter-spacing: 0.04em;
-  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  font-weight: 600;
 }
 
+/* Two columns: a quiet nav rail, then one readable column of settings. */
 #btfw-theme-modal .modal-card-body{
   background: color-mix(in srgb, var(--btfw-color-surface) 94%, transparent 6%);
-  padding: var(--btfw-space-4) var(--btfw-space-4) var(--btfw-space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--btfw-space-3);
+  padding: 22px 32px 26px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -101,6 +104,9 @@
 #btfw-theme-modal #btfw-ts-panels{
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  min-width: 0;
 }
 
 #btfw-theme-modal .btfw-ts-panel[data-tab="notifications"]{
@@ -110,30 +116,33 @@
 }
 
 #btfw-theme-modal .btfw-ts-tabs{
-  position: relative !important;
-  z-index: 999 !important;
-  background: color-mix(in srgb, var(--btfw-color-surface) 94%, transparent 6%) !important;
-  padding-bottom: 8px !important;
-  margin: 0 0 16px 0 !important;
+  position: sticky !important;
+  top: 0;
+  z-index: 2 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
   flex-shrink: 0 !important;
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
-  min-height: 44px !important;
+  min-height: 0 !important;
   height: auto !important;
   max-height: none !important;
 }
 
 #btfw-theme-modal .btfw-ts-tabs ul{
   display: flex !important;
+  flex-direction: column !important;
   visibility: visible !important;
   opacity: 1 !important;
   height: auto !important;
-  min-height: 36px !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
+  min-height: 0 !important;
+  flex-wrap: nowrap !important;
+  gap: 2px !important;
   width: 100% !important;
+  border: 0 !important;
 }
 
 #btfw-theme-modal .btfw-ts-tabs li{
@@ -141,52 +150,64 @@
   visibility: visible !important;
   opacity: 1 !important;
   flex: 0 0 auto;
+  width: 100%;
   margin: 0;
 }
 
 #btfw-theme-modal .btfw-ts-tabs li a{
-  display: inline-flex !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  flex: 1 1 auto;
+  width: 100%;
   visibility: visible !important;
   opacity: 1 !important;
   border-radius: var(--btfw-radius-md);
-  border: 1px solid transparent;
-  background: color-mix(in srgb, var(--btfw-color-panel) 80%, transparent 20%);
-  color: color-mix(in srgb, var(--btfw-color-text) 82%, transparent 18%);
-  padding: var(--btfw-space-1) var(--btfw-space-3);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border: 0;
+  background: transparent;
+  color: var(--btfw-color-text-muted);
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+#btfw-theme-modal .btfw-ts-tabs li a:hover{
+  background: var(--btfw-state-hover);
+  color: var(--btfw-color-text);
 }
 
 #btfw-theme-modal .btfw-ts-tabs li.is-active a{
   background: var(--btfw-state-selected);
   color: var(--btfw-color-text);
-  border-color: color-mix(in srgb, var(--btfw-color-accent) 32%, transparent 68%);
+  border-color: transparent;
+  font-weight: 600;
   box-shadow: none;
 }
 
+/* Sections stack in one column: heading, muted caption, fields. */
 #btfw-theme-modal .btfw-ts-grid{
-  display: grid;
-  gap: var(--btfw-space-3);
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 }
 
 #btfw-theme-modal .btfw-ts-panel[data-tab="notifications"] .btfw-ts-grid{
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Flattened settings group: a divided row set inside the modal body, not a card on a card. */
 #btfw-theme-modal .btfw-ts-card{
   background: transparent;
   border: 0;
   border-radius: 0;
-  padding: var(--btfw-space-3) 0;
+  padding: 0;
   box-shadow: none;
-  border-bottom: 1px solid var(--btfw-surface-divider);
   display: flex;
   flex-direction: column;
-  gap: var(--btfw-space-2);
+  gap: 14px;
 }
 
 #btfw-theme-modal .btfw-ts-card:last-child{
@@ -195,22 +216,24 @@
 
 #btfw-theme-modal .btfw-ts-card__header h3{
   margin: 0;
-  font-size: 0.85rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--btfw-color-text) 78%, transparent 22%);
+  font-size: 1.02rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--btfw-color-text);
 }
 
 #btfw-theme-modal .btfw-ts-card__header p{
   margin: 6px 0 0;
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--btfw-color-text) 60%, transparent 40%);
+  line-height: 1.5;
+  color: var(--btfw-color-text-muted);
 }
 
 #btfw-theme-modal .btfw-ts-card__body{
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 18px;
 }
 
 #btfw-theme-modal .btfw-ignore-items{
@@ -253,21 +276,21 @@
   padding-top: 0;
 }
 
+#btfw-theme-modal .btfw-notify-sound-list{
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
 #btfw-theme-modal .btfw-notify-sound{
   display: flex;
   flex-direction: column;
-  gap: var(--btfw-space-2);
-  padding: var(--btfw-space-3) 0;
-  border-radius: 0;
+  gap: 10px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--btfw-surface-divider);
   background: transparent;
   box-shadow: none;
-  transition: background 0.2s ease, opacity 0.2s ease;
-}
-
-#btfw-theme-modal .btfw-notify-sound:last-child{
-  border-bottom: 0;
+  transition: opacity 0.2s ease;
 }
 
 #btfw-theme-modal .btfw-notify-sound.is-muted{
@@ -276,65 +299,76 @@
 
 #btfw-theme-modal .btfw-notify-sound__meta h4{
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: color-mix(in srgb, var(--btfw-color-text) 92%, transparent 8%);
+  color: var(--btfw-color-text);
 }
 
 #btfw-theme-modal .btfw-notify-sound__meta p{
   margin: 4px 0 0;
-  font-size: 0.85rem;
-  color: color-mix(in srgb, var(--btfw-color-text) 64%, transparent 36%);
+  font-size: 0.82rem;
+  color: var(--btfw-color-text-muted);
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls{
   display: grid;
-  grid-template-columns: auto auto 1fr;
-  grid-template-rows: auto auto;
-  gap: var(--btfw-space-2) var(--btfw-space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 16px;
   align-items: end;
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls .btfw-ts-control{
-  grid-column: 1;
-  grid-row: 1 / 3;
+  grid-column: 1 / -1;
+  grid-row: auto;
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls .btfw-notify-volume{
-  grid-column: 2;
-  grid-row: 1 / 3;
+  grid-column: 1 / -1;
+  grid-row: auto;
+  min-width: 0;
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls .btfw-checkbox{
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: start;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 500;
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls .btfw-notify-preview{
-  grid-column: 3;
-  grid-row: 2;
+  grid-column: 2;
+  grid-row: auto;
   justify-self: end;
-  align-self: start;
+  align-self: center;
 }
 
 #btfw-theme-modal .btfw-notify-sound__controls .btfw-input__label{
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--btfw-color-text) 58%, transparent 42%);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--btfw-color-text);
 }
 
+#btfw-theme-modal .btfw-notify-sound__controls .select,
 #btfw-theme-modal .btfw-notify-sound__controls .select select{
-  min-width: 160px;
+  min-width: 0;
+  width: 100%;
 }
 
 #btfw-theme-modal .btfw-notify-volume{
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 180px;
 }
 
 #btfw-theme-modal .btfw-notify-volume-range{
@@ -348,40 +382,52 @@
 }
 
 #btfw-theme-modal .btfw-notify-volume-value{
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   min-width: 38px;
   text-align: right;
-  color: color-mix(in srgb, var(--btfw-color-text) 70%, transparent 30%);
+  color: var(--btfw-color-text-muted);
 }
 
 #btfw-theme-modal .btfw-notify-preview{
   white-space: nowrap;
-  min-width: 90px;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--btfw-radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: none;
 }
 
-/* Settings rows: label left, control right, help on its own line under both. */
+/* Settings fields: label above, control below — one column, one rhythm. */
 #btfw-theme-modal .btfw-ts-control{
-  display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(0, 200px);
-  align-items: center;
-  gap: var(--btfw-space-1) var(--btfw-space-3);
-  padding: var(--btfw-space-2) 0;
-  border-bottom: 1px solid var(--btfw-surface-divider);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0;
+  border: 0;
 }
 
-#btfw-theme-modal .btfw-ts-control:last-child{
-  border-bottom: 0;
+#btfw-theme-modal .btfw-ts-control > .btfw-input__label,
+#btfw-theme-modal .btfw-ts-control > label{
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--btfw-color-text);
 }
 
 #btfw-theme-modal .btfw-ts-control > .btfw-help{
-  grid-column: 1 / -1;
   margin: 0;
-  line-height: 1.35;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--btfw-color-text-muted);
 }
 
-#btfw-theme-modal .btfw-ts-control > .field.has-addons,
-#btfw-theme-modal .btfw-ts-control > .field.has-addons + .btfw-help{
-  grid-column: 1 / -1;
+#btfw-theme-modal .btfw-ts-control > .field.has-addons{
+  width: 100%;
 }
 
 #btfw-theme-modal .btfw-ts-control > .btfw-ts-select,
@@ -390,28 +436,149 @@
   width: 100%;
 }
 
-#btfw-theme-modal .btfw-ts-color-grid{
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: var(--btfw-space-2);
+/* Bulma's select defaults (height 2.5em, 4px radius, own border colours) win
+   over the wrapper rule, so set the control itself. */
+#btfw-theme-modal .btfw-ts-control select,
+#btfw-theme-modal .btfw-ts-control .select select{
+  height: 40px;
+  min-height: 40px;
+  border-radius: var(--btfw-radius-md);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  background-color: color-mix(in srgb, var(--btfw-color-bg) 74%, transparent 26%);
+  color: var(--btfw-color-text);
+  padding: 0 34px 0 12px;
+  font-size: 0.86rem;
+  box-shadow: none;
 }
 
+#btfw-theme-modal .btfw-ts-control .select{
+  height: auto;
+}
+
+#btfw-theme-modal .btfw-ts-control .field.has-addons{
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+}
+
+#btfw-theme-modal .btfw-ts-control .field.has-addons .control,
+#btfw-theme-modal .btfw-ts-control .field.has-addons .select{
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#btfw-theme-modal .btfw-ts-control .field.has-addons .button{
+  height: 40px;
+  min-height: 40px;
+  border-radius: var(--btfw-radius-md);
+  padding: 0 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#btfw-theme-modal .btfw-ts-control input[type="text"],
+#btfw-theme-modal .btfw-ts-control input[type="number"]{
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  background: color-mix(in srgb, var(--btfw-color-bg) 74%, transparent 26%);
+  color: var(--btfw-color-text);
+  box-shadow: none;
+}
+
+#btfw-theme-modal .btfw-ts-control input[type="text"]:focus,
+#btfw-theme-modal .btfw-ts-control input[type="number"]:focus,
+#btfw-theme-modal .btfw-ts-control .select select:focus{
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 55%, transparent 45%);
+  outline: none;
+  box-shadow: none;
+}
+
+/* Switches and checkboxes read as rows, not as stray boxes in the column. */
+#btfw-theme-modal .btfw-ts-control > .btfw-checkbox,
+#btfw-theme-modal .btfw-ts-card__body > .btfw-checkbox{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  min-height: 24px;
+  font-size: 0.86rem;
+}
+
+#btfw-theme-modal .btfw-ts-control input[type="range"]{
+  width: 100%;
+  height: 32px;
+  margin: 0;
+}
+
+#btfw-theme-modal .btfw-ts-color-grid{
+  display: grid;
+  /* Three fixed columns so the six swatches land as two even rows. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+@media (max-width: 900px){
+  #btfw-theme-modal .btfw-ts-color-grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Swatch: the colour is the control, so give it the full cell width and an edge
+   that makes near-black values read as swatches rather than empty boxes. */
 #btfw-theme-modal .btfw-ts-control--color input[type="color"]{
   width: 100%;
-  min-height: 28px;
-  padding: 2px;
-  border: 0;
-  border-radius: var(--btfw-radius);
+  min-width: 44px;
+  height: 36px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 18%, transparent 82%);
+  border-radius: var(--btfw-radius-md);
   background: color-mix(in srgb, var(--btfw-color-bg) 82%, transparent 18%);
   cursor: pointer;
+  box-shadow: none;
+}
+
+#btfw-theme-modal .btfw-ts-control--color input[type="color"]:hover,
+#btfw-theme-modal .btfw-ts-control--color input[type="color"]:focus-visible{
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 60%, transparent 40%);
+  outline: none;
+}
+
+/* Hex readout under each swatch: near-black palette values are otherwise
+   indistinguishable from the modal itself. */
+#btfw-theme-modal .btfw-color-hex{
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--btfw-color-text-muted);
 }
 
 #btfw-theme-modal .btfw-user-preset-actions{
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-  margin: var(--btfw-space-2) 0 0;
+  gap: 8px;
+  justify-content: flex-start;
+  margin: 4px 0 0;
+}
+
+#btfw-theme-modal .btfw-user-preset-actions .button{
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--btfw-radius-md);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 16%, transparent 84%);
+  background: transparent;
+  color: var(--btfw-color-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+#btfw-theme-modal .btfw-user-preset-actions .button:hover{
+  background: var(--btfw-state-hover);
 }
 
 #btfw-theme-modal .btfw-user-font-preview{
@@ -491,23 +658,35 @@
   color: color-mix(in srgb, var(--btfw-color-text) 55%, transparent 45%);
 }
 
-/* Checkbox rows inside a settings card: bare rows with the same divider rhythm. */
+/* Checkbox rows inside a settings card: bare rows, no box, no divider. */
 #btfw-theme-modal .btfw-ts-card__body > .btfw-checkbox{
   display: flex;
   align-items: center;
-  gap: var(--btfw-space-2);
-  padding: var(--btfw-space-2) 0;
+  gap: 10px;
+  padding: 0;
+  min-height: 24px;
   border: 0;
-  border-bottom: 1px solid var(--btfw-surface-divider);
   border-radius: 0;
   background: transparent;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 500;
-  color: color-mix(in srgb, var(--btfw-color-text) 88%, transparent 12%);
+  color: var(--btfw-color-text);
 }
 
 #btfw-theme-modal .btfw-ts-card__body > .btfw-checkbox:last-child{
   border-bottom: 0;
+}
+
+/* Native controls follow the palette instead of the browser blue. */
+#btfw-theme-modal input[type="checkbox"],
+#btfw-theme-modal input[type="radio"],
+#btfw-theme-modal input[type="range"]{
+  accent-color: var(--btfw-color-accent);
+}
+
+#btfw-theme-modal input[type="range"]{
+  height: 32px;
+  margin: 0;
 }
 
 #btfw-theme-modal .btfw-checkbox{
@@ -536,7 +715,38 @@
   width: 16px;
   height: 16px;
   position: relative;
-  accent-color: var(--btfw-color-accent);
+  flex: 0 0 auto;
+  /* The global reset strips the native box and the OS keeps drawing its own
+     blue tick, so paint the box ourselves from the palette. */
+  appearance: none;
+  -webkit-appearance: none;
+  background: color-mix(in srgb, var(--btfw-color-bg) 74%, transparent 26%);
+  border: 1px solid color-mix(in srgb, var(--btfw-color-text) 26%, transparent 74%);
+  border-radius: 4px;
+  box-shadow: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#btfw-theme-modal .btfw-checkbox input[type="checkbox"]:checked{
+  background: var(--btfw-color-accent);
+  border-color: var(--btfw-color-accent);
+}
+
+#btfw-theme-modal .btfw-checkbox input[type="checkbox"]:checked::after{
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--btfw-color-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#btfw-theme-modal .btfw-checkbox input[type="checkbox"]:focus-visible{
+  outline: none;
+  border-color: color-mix(in srgb, var(--btfw-color-accent) 70%, transparent 30%);
 }
 
 #btfw-theme-modal .btfw-checkbox span{
@@ -655,12 +865,50 @@
 }
 
 @media (max-width: 720px){
-  #btfw-theme-modal .btfw-ts-grid{
-    grid-template-columns: 1fr;
+  /* Nav rail collapses into a horizontal scroller above the settings column. */
+  #btfw-theme-modal .modal-card-body{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: var(--btfw-space-4) var(--btfw-space-3) var(--btfw-space-5);
   }
 
-  #btfw-theme-modal .modal-card-body{
-    padding: var(--btfw-space-4) var(--btfw-space-3) var(--btfw-space-5);
+  #btfw-theme-modal .btfw-ts-tabs{
+    position: static !important;
+    width: 100%;
+  }
+
+  #btfw-theme-modal .btfw-ts-tabs ul{
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    overflow: visible;
+    gap: 4px !important;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  #btfw-theme-modal .btfw-ts-tabs ul::-webkit-scrollbar{
+    display: none;
+  }
+
+  #btfw-theme-modal .btfw-ts-tabs li{
+    width: auto;
+  }
+
+  #btfw-theme-modal .btfw-ts-tabs li a{
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  #btfw-theme-modal #btfw-ts-panels{
+    max-width: none;
+  }
+
+  #btfw-theme-modal .btfw-ts-grid{
+    gap: 32px;
   }
 }
 .buttons.is-right.btfw-motd-editrow {
