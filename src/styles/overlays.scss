@@ -240,6 +240,13 @@
   background: transparent;
 }
 
+/* Bulma's .table paints body cells with its own dark grey, which reads as
+   near-black on the themed popover. Cell text follows the theme text colour. */
+#btfw-cmds-modal .table tbody td {
+  color: var(--btfw-color-text);
+  border-color: var(--btfw-overlay-border);
+}
+
 #btfw-cmds-modal .table tbody tr:hover {
   background: color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%);
 }
