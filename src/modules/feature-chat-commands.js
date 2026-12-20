@@ -1,3 +1,11 @@
+import {
+  buildSearchParams,
+  composeCastMessage,
+  parseLookupArgs,
+  rankSearchResults,
+  withTmdbIdHint,
+} from "../lib/tmdb-lookup.js";
+
 BTFW.define("feature:chat-commands", ["util:tmdb-proxy", "util:tmdb-card", "util:tmdb-id", "util:chatAutoscroll"], async ({ init }) => {
   const $  = (s,r=document)=>r.querySelector(s);
   const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -38,40 +46,49 @@ BTFW.define("feature:chat-commands", ["util:tmdb-proxy", "util:tmdb-card", "util
     return `${m}:${String(sec).padStart(2, "0")}`;
   }
 
-function parseTmdbRef(args){
-  const parts = args.map(a => String(a).toLowerCase());
-  let mediaType = "movie";
-  if (parts[0] === "movie" || parts[0] === "tv") mediaType = parts.shift();
-  if (parts.length !== 1 || !/^\d+$/.test(parts[0])) return null;
-  return { mediaType, id: parts[0] };
+/**
+ * Resolve a parsed lookup to a concrete TMDB id. An explicit id short-circuits;
+ * a text query goes through /search/{movie|tv} and takes TMDB's top hit, keeping
+ * the runner-ups so the reply can offer their ids.
+ * Returns null when the search matched nothing.
+ */
+async function resolveLookup(ref){
+  if (ref.id) return { mediaType: ref.mediaType, id: ref.id, others: [] };
+  if (!tmdb.isAvailable()) throw new Error(tmdb.MISSING_PROXY_MSG);
+  const payload = await tmdb.tmdbFetch(`search/${ref.mediaType}`, buildSearchParams(ref.query));
+  const hits = rankSearchResults(payload, ref.mediaType);
+  if (!hits.length) return null;
+  return { mediaType: ref.mediaType, id: hits[0].id, others: hits.slice(1) };
 }
 
-async function fetchTMDBSummary({ mediaType, id }){
+function noMatchMessage(ref){
+  const kind = ref.mediaType === "tv" ? "TV show" : "movie";
+  return `No ${kind} found for “${ref.query}”. Try the TMDB id instead.`;
+}
+
+async function fetchTMDBSummary(ref){
   if (!tmdbCard.isAvailable()) return tmdbCard.MISSING_PROXY_MSG;
   try {
-    const media = await tmdbCard.fetchMedia(mediaType, id);
-    return tmdbCard.formatCardTag(media);
+    const hit = await resolveLookup(ref);
+    if (!hit) return noMatchMessage(ref);
+    const media = await tmdbCard.fetchMedia(hit.mediaType, hit.id);
+    return withTmdbIdHint(tmdbCard.formatCardTag(media), hit.id, hit.others);
   } catch(e){
     console.error('[summary] TMDB error', e);
     return `TMDB error: ${e.message||e}`;
   }
 }
-async function fetchTMDBCast({ mediaType, id }){
+async function fetchTMDBCast(ref){
   if (!tmdb.isAvailable()) return tmdb.MISSING_PROXY_MSG;
 
   try {
-    const creditsData = await tmdb.tmdbFetch(`${mediaType}/${id}/credits`, {});
+    const hit = await resolveLookup(ref);
+    if (!hit) return noMatchMessage(ref);
+
+    const creditsData = await tmdb.tmdbFetch(`${hit.mediaType}/${hit.id}/credits`, {});
 
     const cast = creditsData.cast || [];
-    if (!cast.length) return 'No cast information available.';
-
-    const top8 = cast.slice(0, 8);
-    const castList = top8.map(actor => {
-      const character = actor.character ? ` (${actor.character})` : '';
-      return `${actor.name}${character}`;
-    }).join(', ');
-
-    return `col:#87ceeb:Cast: ${castList}`;
+    return composeCastMessage(cast, hit.id, hit.others);
   } catch(e){
     console.error('[cast] TMDB error', e);
     return `TMDB error: ${e.message||e}`;
@@ -120,19 +137,19 @@ async function fetchTMDBCast({ mediaType, id }){
   addCommand("help", ()=> `Commands: ${listPrimary().map(n=>"!"+n).join(", ")}  —  Click the “?” button below chat for details.`, { desc:"List commands", usage:"!help" });
 
   addCommand("summary", async (ctx)=>{
-  const ref = parseTmdbRef(ctx.args);
-  if (!ref) return "Usage: !summary <tmdb id>  or  !summary tv <tmdb id>";
+  const ref = parseLookupArgs(ctx.args);
+  if (!ref) return "Usage: !summary [tv] <title | tmdb id>";
   const out = await fetchTMDBSummary(ref);
-  sendChat(out);
+  if (out) sendChat(out);
   return "";
-}, { desc:"TMDB summary by TMDB id (movie by default)", usage:"!summary [tv] <tmdb id>" });
+}, { desc:"Summary by title or TMDB id", usage:"!summary [tv] <title | tmdb id>" });
 addCommand("cast", async (ctx)=>{
-  const ref = parseTmdbRef(ctx.args);
-  if (!ref) return "Usage: !cast <tmdb id>  or  !cast tv <tmdb id>";
+  const ref = parseLookupArgs(ctx.args);
+  if (!ref) return "Usage: !cast [tv] <title | tmdb id>";
   const out = await fetchTMDBCast(ref);
-  sendChat(out);
+  if (out) sendChat(out);
   return "";
-}, { desc:"Show cast by TMDB id (movie by default)", usage:"!cast [tv] <tmdb id>" });
+}, { desc:"Cast by title or TMDB id", usage:"!cast [tv] <title | tmdb id>" });
 
  function currentVideoTitle(){
    try { return (document.querySelector("#currenttitle")?.textContent || "").trim(); } catch(_) { return ""; }
@@ -202,7 +219,7 @@ addCommand("cast", async (ctx)=>{
     const content = document.createElement("div");
     content.className = "content";
     const intro = document.createElement("p");
-    intro.textContent = "Type these in chat. Some require moderator permissions.";
+    intro.textContent = "Type these in chat. Some require moderator permissions. !summary and !cast take a title or a TMDB id, and print the id to paste into Add media › TMDB id.";
     const tableWrap = document.createElement("div");
     tableWrap.className = "table-container";
     const table = document.createElement("table");

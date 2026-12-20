@@ -49,8 +49,9 @@ export function addMediaPanelHtml() {
                 type="text"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="603  ·  tv:1399  ·  tt0133093"
-                aria-describedby="btfw-addmedia-tmdbid-state"
+                placeholder="Optional — TMDB id 603, a show as tv:1399, or IMDb tt0133093"
+                title="Optional. Paste a TMDB id (603), a TV show as tv:1399, or an IMDb id (tt0133093) for the current video. It is only used when the title lookup finds nothing. Find ids on themoviedb.org — the id is in the page URL."
+                aria-describedby="btfw-addmedia-tmdbid-state btfw-addmedia-tmdbid-help"
               />
               <button type="button" class="btfw-addmedia-idrow__clear" hidden>Clear</button>
               <span
@@ -59,6 +60,12 @@ export function addMediaPanelHtml() {
                 aria-live="polite"
               ></span>
             </div>
+            <p class="btfw-addmedia-help" id="btfw-addmedia-tmdbid-help">
+              The TMDB id is optional and only used when the title search can’t find the video.
+              Enter a TMDB id as <code>603</code>, a TV show as <code>tv:1399</code>, or an IMDb id as
+              <code>tt0133093</code> — find any of them on themoviedb.org, where the id is the number
+              in the page URL.
+            </p>
             <p class="btfw-addmedia-help">Queue media by URL or browse your library without leaving the playlist.</p>
           </div>
         </div>
