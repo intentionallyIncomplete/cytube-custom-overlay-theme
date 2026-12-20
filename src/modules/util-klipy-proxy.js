@@ -1,7 +1,7 @@
 // BTFW — util:klipy-proxy
 // Client access to KLIPY via the movies-storage worker (no browser app key).
 BTFW.define("util:klipy-proxy", [], async () => {
-  const DEFAULT_WORKER_BASE = "https://empty-bar-d620.movies-storage-a.workers.dev";
+  const DEFAULT_WORKER_BASE = "https://tmdb-api-engine.ianbryanz.workers.dev";
   const MISSING_PROXY_MSG = "KLIPY proxy is unavailable. Ensure the movies-storage worker is deployed with KLIPY_APP_KEY set.";
 
   function getWorkerBase() {

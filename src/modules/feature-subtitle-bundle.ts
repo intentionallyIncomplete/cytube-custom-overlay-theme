@@ -6,7 +6,7 @@ import {
   type LinkClass
 } from "../lib/subtitle-bundle.js";
 
-const DEFAULT_ENDPOINT = "https://subtitle-bundles.ianbryanz.workers.dev";
+const DEFAULT_ENDPOINT = "https://subtitle-proxy-worker.ianbryanz.workers.dev";
 /** Google Drive index worker; links on this origin are resolved server-side. */
 const DEFAULT_DRIVE_ORIGIN = "https://quiglysmovies.ianbryanz.workers.dev";
 const STORAGE_KEY = "btfw:subtitle-bundles";

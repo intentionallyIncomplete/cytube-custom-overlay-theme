@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 const KLIPY_SEARCH_PATH = "/api/klipy/search";
 const KLIPY_TRENDING_PATH = "/api/klipy/trending";
-const DEFAULT_WORKER_BASE = "https://empty-bar-d620.movies-storage-a.workers.dev";
+const DEFAULT_WORKER_BASE = "https://tmdb-api-engine.ianbryanz.workers.dev";
 
 function buildKlipyProxyUrl(base, endpoint, params = {}) {
   const path = endpoint === "search" ? KLIPY_SEARCH_PATH : KLIPY_TRENDING_PATH;
