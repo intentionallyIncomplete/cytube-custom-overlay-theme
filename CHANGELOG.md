@@ -1,3 +1,10 @@
+## [1.35.1](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.35.0...v1.35.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* repoint client proxy calls at the renamed worker domains ([#271](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/271)) ([6e9e062](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/6e9e0620b13bee5833f0eb39d47f7cdb55b0e92a))
+
 # [1.35.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.34.0...v1.35.0) (2026-12-19)
 
 
