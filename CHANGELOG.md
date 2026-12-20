@@ -1,3 +1,10 @@
+# [1.36.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.35.1...v1.36.0) (2026-12-20)
+
+
+### Features
+
+* look up movie and show summaries by title, not just TMDB id ([#272](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/272)) ([aa158fa](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/aa158fa44210c92a0bfecd0fc393b5be25c3134f))
+
 ## [1.35.1](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.35.0...v1.35.1) (2026-12-20)
 
 
