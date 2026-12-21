@@ -145,12 +145,22 @@ BTFW.define("feature:stack", ["feature:layout"], async () => {
         }
       }
 
-      // The toolbar always sits above the queue, wherever CyTube rendered the
-      // container it was merged into (#269 follow-up).
+      // The toolbar and add-media panel always sit above the queue, wherever
+      // CyTube rendered the container they were merged into (#269 follow-up).
+      // The panel was created inside #playlistrow, which stays behind when the
+      // queue is relocated into the stack body, so re-pin it next to the bar.
       const body = list.querySelector('[data-bind="playlist-group"] .btfw-stack-item__body');
       const bar = document.getElementById("btfw-plbar");
       if (body && bar && body.firstElementChild !== bar) {
         body.insertBefore(bar, body.firstElementChild);
+      }
+      const panel = document.getElementById("btfw-addmedia-panel");
+      if (body && panel) {
+        const barInBody = bar && bar.parentElement === body ? bar : null;
+        const anchor = barInBody ? barInBody.nextSibling : body.firstElementChild;
+        if (panel.parentElement !== body || panel.previousElementSibling !== barInBody) {
+          body.insertBefore(panel, anchor);
+        }
       }
 
       attachFooter(refs.footer);
