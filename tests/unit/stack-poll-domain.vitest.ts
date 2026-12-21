@@ -193,7 +193,7 @@ function makeDoc(
     getElementById: (id) => (id in byId ? (byId[id] ?? null) : null),
     querySelector: (sel) => (sel in queryMap ? (queryMap[sel] ?? null) : null),
     querySelectorAll: (sel) => (sel in queryAllMap ? (queryAllMap[sel] ?? []) : []),
-    createElement: (tag) => makeEl(""),
+    createElement: (_tag) => makeEl(""),
     body: makeEl("body")
   };
 }

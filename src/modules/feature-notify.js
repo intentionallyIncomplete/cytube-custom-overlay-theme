@@ -28,7 +28,7 @@ BTFW.define("feature:notify", [], async () => {
   const DEFAULT_TIMEOUT= 6000;
 
   let enabled = true;
-  try { const v = localStorage.getItem(LS_ENABLED); if (v !== null) enabled = v === "1"; } catch(e){}
+  try { const v = localStorage.getItem(LS_ENABLED); if (v !== null) enabled = v === "1"; } catch{}
 
   let joinNoticesEnabled = true;
   try {
@@ -333,7 +333,7 @@ function startAutoclose(o){
     warn   : p => notify(Object.assign({kind:"warn"},    p||{})),
     error  : p => notify(Object.assign({kind:"error"},   p||{})),
     closeAll,
-    setEnabled(v){ enabled=!!v; try{localStorage.setItem(LS_ENABLED,enabled?"1":"0");}catch(e){} if(!enabled) closeAll(); },
+    setEnabled(v){ enabled=!!v; try{localStorage.setItem(LS_ENABLED,enabled?"1":"0");}catch{} if(!enabled) closeAll(); },
     isEnabled(){ return !!enabled; }
   };
 

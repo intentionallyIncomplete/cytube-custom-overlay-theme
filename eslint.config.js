@@ -23,7 +23,17 @@ const moduleGlobals = {
 };
 
 const sharedRules = {
-  "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
+  // `_`-prefixed bindings are deliberate discards: unused catch bindings,
+  // destructured holes, and callback args the signature forces on us.
+  "no-unused-vars": [
+    "warn",
+    {
+      argsIgnorePattern: "^_",
+      caughtErrorsIgnorePattern: "^_",
+      varsIgnorePattern: "^_",
+      destructuredArrayIgnorePattern: "^_",
+    },
+  ],
   "no-empty": ["error", { allowEmptyCatch: true }],
   "no-console": "off",
   // Issue #201 — Task 3.3: warn on direct innerHTML/outerHTML assignment to
@@ -167,7 +177,15 @@ export default [
     rules: {
       ...tsPlugin.configs.recommended.rules,
       "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+        },
+      ],
       "no-unused-vars": "off",
       // TypeScript owns undefined-name checking (DOM libs include ParentNode, etc.)
       "no-undef": "off",

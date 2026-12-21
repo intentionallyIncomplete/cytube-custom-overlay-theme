@@ -142,13 +142,8 @@ function makeDoc(
   };
 }
 
-function defaultCtx(overrides: Partial<MotdPanelContext> = {}): MotdPanelContext {
-  return { ...overrides };
-}
-
 // ---- env hooks -----------------------------------------------------------
 
-let doc: FakeDoc;
 let savedDocument: Document | undefined;
 let savedWindow: (Window & { socket?: unknown }) | undefined;
 let savedLocalStorage: Storage | undefined;
@@ -171,7 +166,6 @@ afterEach(() => {
 });
 
 function setGlobalDoc(next: FakeDoc): void {
-  doc = next;
   (globalThis as { document?: unknown }).document = next as unknown as Document;
 }
 

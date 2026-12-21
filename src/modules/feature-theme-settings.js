@@ -295,14 +295,6 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
     applyMediaScaleShared(value, document);
   }
 
-  function persistImageHoverMagnify(modal) {
-    const on = $("#btfw-image-hover-magnify", modal)?.checked;
-    set(LS_KEYS.imageHoverMagnify, on ? "1" : "0");
-    document.dispatchEvent(new CustomEvent(EVENTS.chatImageHoverMagnifyChanged, {
-      detail: { enabled: !!on }
-    }));
-  }
-
   function readThemeControlsSnapshot(modal) {
     return {
       avatarsMode: $("#btfw-avatars-mode", modal)?.value || "big",

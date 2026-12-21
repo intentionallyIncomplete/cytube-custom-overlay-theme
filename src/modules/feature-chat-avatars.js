@@ -2,8 +2,6 @@ import { LS_KEYS } from "../lib/btfw-constants.js";
 import { findUserlistItem } from "../lib/find-userlist-item.js";
 
 BTFW.define("feature:chat-avatars", [], async () => {
-  const $  = (s,r=document)=>r.querySelector(s);
-  const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const AVATAR_KEY = LS_KEYS.avatarsMode;
   const AVATAR_URL_CACHE_KEY = `${AVATAR_KEY}:urls:v1`;
   const AVATAR_URL_CACHE_LIMIT = 200;
@@ -115,7 +113,7 @@ BTFW.define("feature:chat-avatars", [], async () => {
     } catch(_) { return ""; }
   }
 
-  function getCyTubeAvatarMaybe(name){
+  function getCyTubeAvatarMaybe(_name){
     return "";
   }
 

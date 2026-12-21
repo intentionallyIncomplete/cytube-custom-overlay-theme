@@ -50,12 +50,6 @@ BTFW.define("util:letterboxd", ["util:tmdb-proxy"], async ({ init }) => {
     return slug ? `https://letterboxd.com/film/${slug}/` : "";
   }
 
-  function escapeCardField(value) {
-    return String(value ?? "")
-      .replace(/\|/g, "&#124;")
-      .replace(/\[/g, "&#91;")
-      .replace(/\]/g, "&#93;");
-  }
 
   function slugFromUrl(url) {
     const match = String(url || "").match(
@@ -186,7 +180,7 @@ BTFW.define("util:letterboxd", ["util:tmdb-proxy"], async ({ init }) => {
     if (out !== container.innerHTML) container.innerHTML = out;
   }
 
-  async function expandUrlsInMessage(message, options = {}) {
+  async function expandUrlsInMessage(message, _options = {}) {
     const text = String(message || "");
     const matches = [...text.matchAll(LETTERBOXD_URL_RE)];
     if (!matches.length) return text;

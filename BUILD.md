@@ -28,7 +28,7 @@ BillTube bundles modules for production (6 HTTP requests instead of 33+) and ser
 ```bash
 npm install
 npm run build          # esbuild: src/styles → dist/css/, src + modules → dist/billtube-fw.js + dist/*.bundle.js
-npm run release:verify # lint, typecheck, test, build, Playwright E2E
+npm run release:verify # lint, typecheck, test, build
 npm run verify-dist    # fail if bundles missing
 ```
 

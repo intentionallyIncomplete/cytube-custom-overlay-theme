@@ -5,7 +5,6 @@
    - Adds a Bulma-like close "delete" button that hides via Bootstrap
 */
 BTFW.define("feature:modal-skin", [], async () => {
-  const $  = (s,r=document)=>r.querySelector(s);
   const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
 
   const CHANNEL_MODAL_SIZE_KEY = "btfw:channeloptions:size";
@@ -161,7 +160,7 @@ BTFW.define("feature:modal-skin", [], async () => {
     return layer;
   }
 
-  function installChannelModalResize(dialog, modal){
+  function installChannelModalResize(dialog, _modal){
     if (!dialog) return;
 
     dialog.querySelectorAll(".modal-content > .btfw-modal-resize-handle").forEach((el) => el.remove());

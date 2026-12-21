@@ -158,7 +158,7 @@ BTFW.define("feature:chat-ignore", [], async () => {
     const socket = window.socket;
     if (!socket || typeof socket.on !== "function") return false;
 
-    socket.on("chatMsg", (data) => {
+    socket.on("chatMsg", (_data) => {
       // Process the new message after a minimal delay to ensure DOM is ready
       setTimeout(() => {
         const buf = $("#messagebuffer");

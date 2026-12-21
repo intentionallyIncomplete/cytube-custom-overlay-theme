@@ -217,7 +217,7 @@ interface BootOverlayApi {
   const SUPPORTS_PRELOAD = (function () {
     try {
       return document.createElement("link").relList.supports("preload");
-    } catch (e) {
+    } catch {
       return false;
     }
   })();

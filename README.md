@@ -16,7 +16,7 @@ BillTube is not a standalone app. It runs inside a CyTube channel as Custom Java
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+ (for build and local dev)
+- [Node.js](https://nodejs.org/) 24+ (for build and local dev; `.nvmrc` pins the CI version)
 - A CyTube channel where you can edit **Channel Settings → Admin -> External Javascript** (loads over CDN)
 - Optional: local CyTube instance ([sync](https://github.com/intentionallyIncomplete/sync) Docker stack) for HTTP dev without mixed-content issues
 
@@ -43,7 +43,6 @@ npm run build
 | `npm run dev` | Rebuild `dist/` when `src/` changes (pair with a running `npm run e2e:server`) |
 | `npm run test` | Unit tests |
 | `npm run verify-dist` | Check required bundles exist |
-| `npm run test:e2e` | Playwright suite (starts `scripts/e2e-server.js`) |
 
 Maintainer-local watch/serve helpers (`scripts/dev.js`, `dev-server.js`, `generate-dev-channel.js`) are gitignored and not in public clones — see [scripts/README.md](scripts/README.md).
 
