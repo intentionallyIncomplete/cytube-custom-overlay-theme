@@ -1,3 +1,10 @@
+## [1.36.1](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.36.0...v1.36.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **playlist:** pin add-media panel above queue and compact its controls ([#275](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/275)) ([90962a7](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/90962a750045ed7fba9b260ccc5b3c5a83361abf))
+
 # [1.36.0](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.35.1...v1.36.0) (2026-12-20)
 
 
