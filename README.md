@@ -43,7 +43,6 @@ npm run build
 | `npm run dev` | Rebuild `dist/` when `src/` changes (pair with a running `npm run e2e:server`) |
 | `npm run test` | Unit tests |
 | `npm run verify-dist` | Check required bundles exist |
-| `npm run test:e2e` | Playwright suite (starts `scripts/e2e-server.js`) |
 
 Maintainer-local watch/serve helpers (`scripts/dev.js`, `dev-server.js`, `generate-dev-channel.js`) are gitignored and not in public clones — see [scripts/README.md](scripts/README.md).
 
