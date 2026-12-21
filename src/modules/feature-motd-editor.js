@@ -250,7 +250,6 @@ BTFW.define("feature:motd-editor", [], async () => {
     }
 
     const applyBtn = $("#btfw-motd-apply", m);
-    let baselineHtml = initialHTML;
     let currentHtml = () =>
       window.jQuery && window.jQuery.fn.summernote
         ? jQuery(host).summernote("code")
@@ -290,7 +289,6 @@ BTFW.define("feature:motd-editor", [], async () => {
             const csMotd = $("#cs-motdtext");
             if (csMotd) csMotd.value = html;
           }
-          baselineHtml = html;
           return { ok: true };
         }
       };
@@ -342,8 +340,6 @@ BTFW.define("feature:motd-editor", [], async () => {
     }
 
     if (!window.jQuery || !window.jQuery.fn.summernote) return;
-
-    const initialHTML = textarea.value || "";
 
     // Initialize Summernote directly on textarea
     jQuery(textarea).summernote({

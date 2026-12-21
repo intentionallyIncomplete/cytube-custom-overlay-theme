@@ -1,7 +1,6 @@
 
 BTFW.define("feature:player", [], async () => {
   const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   const ASSET_BASE = window.BTFW?.BASE || "";
 

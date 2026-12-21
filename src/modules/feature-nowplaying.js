@@ -317,20 +317,6 @@ BTFW.define("feature:nowplaying", [], async () => {
     return `m:${parts.join('|')}`;
   }
 
-  function requestMediaInfo() {
-    if (state.lastCleanTitle || window.BTFW && window.BTFW._playbackResyncDone) {
-      return;
-    }
-    
-    if (window.socket && socket.connected) {
-      socket.emit('playerReady');
-    } else if (window.socket) {
-      socket.once('connect', () => {
-        socket.emit('playerReady');
-      });
-    }
-  }
-
   function boot() {
     mountTitleIntoSlot();
 

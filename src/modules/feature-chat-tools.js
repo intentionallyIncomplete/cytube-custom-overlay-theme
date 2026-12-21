@@ -17,10 +17,10 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
                   "#0080a5","#34495e","#2c3e50","#87724b","#7300a7","#ec87bf","#d870ad",
                   "#f69785","#9ba37e","#b49255","#a94136"];
 
-  try { localStorage.removeItem("btfw:chat:nameColor"); } catch(e){}
+  try { localStorage.removeItem("btfw:chat:nameColor"); } catch{}
   (function clearUsernameTint(){
     $$("#messagebuffer .username, #messagebuffer .nick, #messagebuffer .name")
-      .forEach(n => { try { n.style.color = ""; } catch(e){} });
+      .forEach(n => { try { n.style.color = ""; } catch{} });
   })();
 
   const chatline = () => $("#chatline");
@@ -72,8 +72,8 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
     l.focus(); l.setSelectionRange(pos, pos);
   }
 
-  function getStickColor(){ try { return localStorage.getItem(LS.stickColor)||""; } catch(e){ return ""; } }
-  function setStickColor(hex){ try { localStorage.setItem(LS.stickColor, normalizeHex(hex)||""); } catch(e){} }
+  function getStickColor(){ try { return localStorage.getItem(LS.stickColor)||""; } catch{ return ""; } }
+  function setStickColor(hex){ try { localStorage.setItem(LS.stickColor, normalizeHex(hex)||""); } catch{} }
 
   function applyStickyColorBeforeSend(){
     const hex = getStickColor(); if (!hex) return;
@@ -327,8 +327,8 @@ BTFW.define("feature:chat-tools", ["feature:chat"], async ({ init }) => {
     actions.insertBefore(b, insertBefore || null);
   }
 
-  function getHist() { try { return JSON.parse(localStorage.getItem(LS.hist) || "[]"); } catch (e) { return []; } }
-  function setHist(a) { try { localStorage.setItem(LS.hist, JSON.stringify(a.slice(-50))); } catch (e) { } }
+  function getHist() { try { return JSON.parse(localStorage.getItem(LS.hist) || "[]"); } catch { return []; } }
+  function setHist(a) { try { localStorage.setItem(LS.hist, JSON.stringify(a.slice(-50))); } catch { } }
   let histIndex = -1;
   function commitToHist(text) {
     if (!text) return;

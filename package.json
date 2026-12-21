@@ -42,7 +42,7 @@
     "@commitlint/cli": "^20.1.0",
     "@commitlint/config-conventional": "^20.0.0",
     "@eslint/js": "^9.39.2",
-    "@playwright/test": "^1.55.0",
+    "@playwright/test": "^1.66.1",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/exec": "^7.1.0",
@@ -50,22 +50,23 @@
     "@semantic-release/github": "^11.0.6",
     "@semantic-release/npm": "^12.0.2",
     "@semantic-release/release-notes-generator": "^14.1.0",
-    "@types/node": "^26.1.2",
-    "@typescript-eslint/eslint-plugin": "^8.63.0",
-    "@typescript-eslint/parser": "^8.63.0",
-    "esbuild": "^0.20.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^15.2.0",
     "postcss-scss": "^4.0.9",
-    "sass": "^1.101.0",
+    "sass": "^1.109.0",
     "semantic-release": "^24.2.9",
     "stylelint": "^16.2.1",
     "stylelint-config-standard": "^36.0.0",
     "stylelint-config-standard-scss": "^14.0.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.10"
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
   },
   "release": {
     "repositoryUrl": "https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme.git",
@@ -136,9 +137,9 @@
         "@semantic-release/github",
         {
           "assets": [],
-          "successComment": false,
-          "failComment": false,
-          "releasedLabels": false
+          "releasedLabels": false,
+          "successCommentCondition": false,
+          "failCommentCondition": false
         }
       ],
       [
@@ -168,5 +169,12 @@
         }
       ]
     ]
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

@@ -7,7 +7,6 @@ BTFW.define("feature:chat", ["feature:layout", "util:chatAutoscroll", "util:stat
   const chatAutoscroll = await init("util:chatAutoscroll");
   const { state } = await init("util:state");
   const $  = (s, r=document) => r.querySelector(s);
-  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const MESSAGE_SELECTOR = SELECTORS.chatMsg;
 
   function buildIconSlotElement(slot, iconClass) {
@@ -692,16 +691,6 @@ const scheduleNormalizeChatActions = (() => {
     setTimeout(() => chatAutoscroll.scrollChatIfAllowed(), 80);
   }
 
-  function escapeHTML(str){
-    return (str || "").replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[ch] || ch);
-  }
-
   function processPendingChatMessages(){
     const buffer = getChatBuffer();
     if (!buffer) return;
@@ -782,7 +771,7 @@ const scheduleNormalizeChatActions = (() => {
         chatSocketState.retryTimer = null;
       }
       scheduleProcessPendingChatMessages();
-    } catch (err) {
+    } catch {
       chatSocketState.wired = false;
       if (!chatSocketState.retryTimer) {
         chatSocketState.retryTimer = setTimeout(() => {

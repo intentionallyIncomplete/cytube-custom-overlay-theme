@@ -16,7 +16,7 @@ BillTube is not a standalone app. It runs inside a CyTube channel as Custom Java
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+ (for build and local dev)
+- [Node.js](https://nodejs.org/) 24+ (for build and local dev; `.nvmrc` pins the CI version)
 - A CyTube channel where you can edit **Channel Settings → Admin -> External Javascript** (loads over CDN)
 - Optional: local CyTube instance ([sync](https://github.com/intentionallyIncomplete/sync) Docker stack) for HTTP dev without mixed-content issues
 
