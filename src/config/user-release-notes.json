@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "1.36.1",
+      "date": "2026-12-21",
+      "summary": "Add media now opens above the playlist in a compact strip with square controls.",
+      "categories": {
+        "bugFixes": [
+          "Add media: the URL and library inputs now appear directly under the playlist toolbar instead of below the queue.",
+          "Add media: tabs, inputs, and buttons are square and more compact, so the panel takes less vertical space."
+        ]
+      },
+      "highlights": [
+        "Add media opens above the playlist items."
+      ]
+    },
+    {
       "version": "1.35.0",
       "date": "2026-12-17",
       "summary": "The message of the day and polls moved to buttons beside chat, and the panel below the video is now just the playlist.",

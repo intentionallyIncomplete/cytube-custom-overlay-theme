@@ -87,10 +87,29 @@
             <div id="pollwrap"></div>
           </div>
           <div id="rightpane">
-            <div id="addfromurl">
-              <input id="mediaurl" type="text" placeholder="Media URL">
-              <button id="queue_next" type="button">Queue next</button>
-              <button id="queue_end" type="button">Queue last</button>
+            <div id="searchcontrol" class="collapse plcontrol-collapse">
+              <div class="vertical-spacer"></div>
+              <div class="input-group">
+                <input id="library_query" class="form-control" type="text" placeholder="Search query">
+                <span class="input-group-btn"><button id="library_search" class="btn btn-default" type="button">Library</button></span>
+                <span class="input-group-btn"><button id="youtube_search" class="btn btn-default" type="button">YouTube</button></span>
+              </div>
+              <div class="checkbox">
+                <label><input class="add-temp" type="checkbox"> Add as temporary</label>
+              </div>
+              <ul id="library" class="videolist"></ul>
+            </div>
+            <div id="addfromurl" class="collapse plcontrol-collapse">
+              <div class="vertical-spacer"></div>
+              <div class="input-group">
+                <input id="mediaurl" class="form-control" type="text" placeholder="Media URL">
+                <span class="input-group-btn"><button id="queue_next" class="btn btn-default" type="button">Queue next</button></span>
+                <span class="input-group-btn"><button id="queue_end" class="btn btn-default" type="button">Queue last</button></span>
+              </div>
+              <div class="checkbox">
+                <label><input class="add-temp" type="checkbox"> Add as temporary</label>
+              </div>
+              <div id="addfromurl-queue"></div>
             </div>
             <ul id="queue" class="videolist"></ul>
             <div id="plmeta">

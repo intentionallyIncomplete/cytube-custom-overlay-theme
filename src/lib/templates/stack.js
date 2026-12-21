@@ -35,7 +35,6 @@ export function addMediaPanelHtml() {
               <code>tt0133093</code> — find any of them on themoviedb.org, where the id is the number
               in the page URL.
             </p>
-            <p class="btfw-addmedia-help">Queue media by URL or browse your library without leaving the playlist.</p>
           </div>
         </div>
       `;
