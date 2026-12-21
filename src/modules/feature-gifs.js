@@ -317,7 +317,7 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
       state.loading = false;
       showNotice(total ? "" : "No results. Try a different search.");
       render();
-    } catch (e) {
+    } catch {
       state.items = [];
       state.total = 0;
       state.loading = false;
@@ -595,7 +595,7 @@ BTFW.define("feature:gifs", ["util:giphy-proxy", "util:klipy-proxy"], async ({ i
   }
 
   document.addEventListener('btfw:openGifs', ()=> {
-    try { open(); } catch(e){}
+    try { open(); } catch{}
   });
 
   function open(){

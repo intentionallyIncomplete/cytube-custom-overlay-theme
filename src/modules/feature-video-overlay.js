@@ -12,14 +12,6 @@ BTFW.define("feature:videoOverlay", [], async () => {
     owner: ["chanowner", "owner", "founder", "admin", "administrator"]
   };
 
-  function getClient() {
-    try {
-      return window.CLIENT || window.client || null;
-    } catch (_) {
-      return null;
-    }
-  }
-
   function getChannel() {
     try {
       return window.CHANNEL || window.channel || null;
@@ -47,39 +39,6 @@ BTFW.define("feature:videoOverlay", [], async () => {
       if (typeof value === "number") return value;
     }
     return undefined;
-  }
-
-  function getOwnerRankThreshold() {
-    const ownerRank = getPermissionThreshold(PERMISSION_KEYS.owner);
-    return typeof ownerRank === "number" ? ownerRank : DEFAULT_OWNER_RANK;
-  }
-
-  function hasOwnerPermission(client) {
-    if (!client) return false;
-    try {
-      if (typeof client.hasPermission === "function" && client.hasPermission("chanowner")) {
-        return true;
-      }
-    } catch (_) {}
-    try {
-      if (typeof window.hasPermission === "function" && window.hasPermission("chanowner")) {
-        return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-
-  function isChannelOwner() {
-    const client = getClient();
-    if (!client) return false;
-    const rank = Number(client.rank);
-    if (!Number.isFinite(rank)) return false;
-
-    if (rank >= getOwnerRankThreshold()) return true;
-
-    if (hasOwnerPermission(client)) return true;
-
-    return false;
   }
 
   let refreshClickCount = 0;
@@ -391,11 +350,6 @@ BTFW.define("feature:videoOverlay", [], async () => {
     }
     btn.style.display = "";
     bindAirplayAvailability(video);
-  }
-
-  function setupHoverEffects(_videowrap, overlay) {
-    if (!overlay) return;
-    overlay.classList.add("btfw-vo-visible");
   }
 
   function ensureCustomButtons(sections) {

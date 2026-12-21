@@ -33,8 +33,6 @@ BTFW.define("feature:chat-commands", ["util:tmdb-proxy", "util:tmdb-card", "util
   function getUser(){ try { return (window.CLIENT && CLIENT.name) ? CLIENT.name : ""; } catch(_) { return ""; } }
   function getRank(){ try { return (window.CLIENT && (CLIENT.rank|0)) || 0; } catch(_) { return 0; } }
   function hasRank(min){ return getRank() >= min; }
-  function clamp(n,a,b){ return Math.min(b, Math.max(a, n)); }
-  function norm(s){ return String(s||"").toLowerCase().replace(/['".,;:!?()[\]{}]/g,"").replace(/\s+/g," ").trim(); }
   function formatPlaybackTime(totalSeconds) {
     const s = Math.max(0, Math.floor(totalSeconds));
     const h = Math.floor(s / 3600);
@@ -118,7 +116,7 @@ async function fetchTMDBCast(ref){
       }
       socket.emit("queue", { id: url, type: "url", pos: "end", ttl: url });
       return null;
-    } catch(e){ return "Queue add failed."; }
+    } catch{ return "Queue add failed."; }
   }
   const REG = new Map();
   function addCommand(name, handler, {desc="", usage="", cooldownMs=800, aliases=[]}={}){
@@ -395,10 +393,4 @@ addCommand("cast", async (ctx)=>{
 
   return { name:"feature:chat-commands" };
 });
-
-
-
-
-
-
 

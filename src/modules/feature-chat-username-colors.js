@@ -2,8 +2,6 @@ import { LS_KEYS } from "../lib/btfw-constants.js";
 import { findUserlistItem } from "../lib/find-userlist-item.js";
 
 BTFW.define("feature:chat-username-colors", [], async () => {
-  const $  = (s,r=document)=>r.querySelector(s);
-  const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
   const LS = LS_KEYS.chatUnameColors;
 
   function getEnabled(){ try { return (localStorage.getItem(LS) ?? "1")==="1"; } catch(_) { return true; } }

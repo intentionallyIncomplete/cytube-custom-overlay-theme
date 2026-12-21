@@ -5,7 +5,6 @@
  * shell and passed to every layout domain factory, so the split modules stay
  * instantiation-order safe and free of module-level singletons.
  */
-import { LS_KEYS } from "../../lib/btfw-constants.js";
 
 export const NAV_HOST_ID = "btfw-navhost";
 export const VIDEO_MIN_PX = 520;

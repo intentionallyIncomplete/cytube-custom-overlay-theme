@@ -1,7 +1,7 @@
 // BTFW — ext:movie-suggestion
 // TMDB movie requests via movies-storage worker
 import { escapeHtml } from "../lib/escape-html.js";
-import { waitForCondition, waitForElement } from "../lib/dom-wait.js";
+import { waitForElement } from "../lib/dom-wait.js";
 
 BTFW.define("ext:movie-suggestion", ["util:tmdb-proxy", "feature:monkeyPaw"], async ({ init }) => {
   const tmdb = await init("util:tmdb-proxy");

@@ -91,7 +91,7 @@ export async function generateSri() {
   if (fs.existsSync(outFile)) {
     try {
       existingHashes = JSON.parse(fs.readFileSync(outFile, "utf8"));
-    } catch (e) {
+    } catch {
       // ignore
     }
   }
