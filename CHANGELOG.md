@@ -1,3 +1,10 @@
+## [1.36.2](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.36.1...v1.36.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **gifs:** stop deferred-open click handler after first init ([#276](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/276)) ([b0a263c](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/b0a263c48ede06efda3cfb18e9f246eb57f389f4))
+
 ## [1.36.1](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.36.0...v1.36.1) (2026-12-21)
 
 
