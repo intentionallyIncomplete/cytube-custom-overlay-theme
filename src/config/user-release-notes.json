@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "1.36.2",
+      "date": "2026-12-21",
+      "summary": "The GIFs button opens and closes its picker on every click again.",
+      "categories": {
+        "bugFixes": [
+          "GIFs: the picker now opens on every click of the GIFs button, not just the first one before a refresh.",
+          "GIFs: clicking the GIFs button while its picker is open now closes it like the other chat buttons."
+        ]
+      },
+      "highlights": [
+        "GIFs opens and closes reliably on repeated clicks."
+      ]
+    },
+    {
       "version": "1.36.1",
       "date": "2026-12-21",
       "summary": "Add media now opens above the playlist in a compact strip with square controls.",
