@@ -206,4 +206,43 @@ describe("wireDeferredFeatureOpen", () => {
 
     dispose();
   });
+
+  it("unwires the click delegation once the module owns its opener", async () => {
+    const open = vi.fn();
+    const init = vi.fn(async () => ({ open }));
+    const doc = createFakeDocument();
+    const btn = {
+      id: "btfw-btn-gif",
+      closest(sel: string): unknown {
+        return sel.includes("btfw-btn-gif") ? this : null;
+      }
+    };
+
+    const dispose = wireDeferredFeatureOpen({
+      moduleName: "feature:gifs",
+      init,
+      clickSelector: "#btfw-btn-gif",
+      doc
+    });
+
+    const fireClick = (): void => {
+      const event = new Event("click");
+      Object.defineProperty(event, "target", { value: btn });
+      Object.defineProperty(event, "preventDefault", { value: vi.fn() });
+      doc.dispatchEvent(event);
+    };
+
+    fireClick();
+    await vi.waitFor(() => {
+      expect(init).toHaveBeenCalledTimes(1);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    fireClick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(init).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledTimes(1);
+
+    dispose();
+  });
 });
