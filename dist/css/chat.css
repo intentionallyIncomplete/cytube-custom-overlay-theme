@@ -440,6 +440,13 @@
   display: block;
 }
 
+/* "Hide connection notices" user option (Theme settings › Notifications).
+   feature:chat-notices tags Connected / Disconnected / join lines with this
+   class; !important because the rules above re-display the same rows. */
+#messagebuffer .btfw-conn-notice-hidden {
+  display: none !important;
+}
+
 /* Keep images/GIFs reasonable inside chat */
 #messagebuffer .chat-msg img {
   max-width: 100%;
