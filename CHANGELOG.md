@@ -1,3 +1,10 @@
+## [1.36.3](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.36.2...v1.36.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* boot independently of the current video; feat: hide connection notices in chat ([#277](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/277)) ([fb14864](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/commit/fb148644d6485bcfa46d1957e282bfd2495972f0)), closes [#messagebuffer](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/issues/messagebuffer)
+
 ## [1.36.2](https://github.com/intentionallyIncomplete/cytube-custom-overlay-theme/compare/v1.36.1...v1.36.2) (2026-12-22)
 
 

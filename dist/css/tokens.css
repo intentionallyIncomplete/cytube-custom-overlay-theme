@@ -33,10 +33,13 @@
   --btfw-color-text: var(--btfw-theme-text, #e8eff4);
   --btfw-color-chat-text: var(--btfw-theme-chat-text, #d7e4ff);
   --btfw-color-accent: var(--btfw-theme-accent, #4ade80);
-  --btfw-color-on-accent: color-mix(in srgb, var(--btfw-color-text) 94%, white 6%);
+  --btfw-color-on-accent: var(
+    --btfw-theme-on-accent,
+    color-mix(in srgb, var(--btfw-color-text) 94%, white 6%)
+  );
   --btfw-color-text-soft: color-mix(in srgb, var(--btfw-color-text) 82%, transparent 18%);
   --btfw-color-text-muted: color-mix(in srgb, var(--btfw-color-text) 62%, transparent 38%);
-  --btfw-border: color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%);
+  --btfw-border: var(--btfw-theme-border, color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%));
   --btfw-card-bg: color-mix(in srgb, var(--btfw-color-panel) 88%, transparent 12%);
   --btfw-radius: 4px;
   --btfw-radius-md: 8px;
@@ -47,9 +50,17 @@
   --btfw-space-3: 12px;
   --btfw-space-4: 16px;
   --btfw-space-5: 24px;
-  --btfw-state-hover: color-mix(in srgb, var(--btfw-color-accent) 7%, var(--btfw-color-panel) 93%);
+  --btfw-state-hover: color-mix(
+    in srgb,
+    var(--btfw-theme-accent-2, var(--btfw-color-accent)) 7%,
+    var(--btfw-color-panel) 93%
+  );
   --btfw-state-selected: color-mix(in srgb, var(--btfw-color-accent) 12%, var(--btfw-color-panel) 88%);
-  --btfw-state-rail: color-mix(in srgb, var(--btfw-color-accent) 70%, transparent 30%);
+  --btfw-state-rail: color-mix(
+    in srgb,
+    var(--btfw-theme-accent-2, var(--btfw-color-accent)) 70%,
+    transparent 30%
+  );
   --btfw-surface-highlight: color-mix(in srgb, var(--btfw-color-text) 8%, transparent 92%);
   --btfw-surface-divider: color-mix(in srgb, var(--btfw-color-text) 10%, transparent 90%);
   --btfw-chat-min: 320px;
