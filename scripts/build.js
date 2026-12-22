@@ -110,6 +110,7 @@ const bundles = [
       "src/modules/feature-chat-avatars.js",
       "src/modules/feature-chat-timestamps.js",
       "src/modules/feature-chat-ignore.js",
+      "src/modules/feature-chat-notices.js",
       "src/modules/feature-chat-commands.js",
       "src/modules/feature-drink-counter.js"
     ]

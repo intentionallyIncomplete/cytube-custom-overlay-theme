@@ -12,6 +12,10 @@ import {
 import { EVENTS, LS_KEYS } from "../lib/btfw-constants.js";
 import { confirmDialog } from "../lib/confirm-dialog.js";
 import { escapeHtml } from "../lib/escape-html.js";
+import {
+  isHideNoticesEnabled,
+  setHideNoticesEnabled
+} from "../lib/chat-notices.js";
 import { isMovieInfoEnabled, setMovieInfoEnabled } from "../lib/movie-info-pref";
 import { readMovieInfoToggle, writeMovieInfoToggle } from "../lib/theme-settings-controls";
 
@@ -305,6 +309,7 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
       chatAutoScroll: !!$("#btfw-chat-autoscroll", modal)?.checked,
       imageHoverMagnify: !!$("#btfw-image-hover-magnify", modal)?.checked,
       joinNotices: !!$("#btfw-chat-join-notices", modal)?.checked,
+      hideConnectionNotices: !!$("#btfw-chat-hide-connection-notices", modal)?.checked,
       movieInfo: readMovieInfoToggle(modal),
       chatSide: $("#btfw-chat-side", modal)?.value || "right",
       ignore: ignoreDraft.slice(),
@@ -336,6 +341,8 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
     if (hover) hover.checked = !!data.imageHoverMagnify;
     const join = $("#btfw-chat-join-notices", modal);
     if (join) join.checked = !!data.joinNotices;
+    const hideConnNotices = $("#btfw-chat-hide-connection-notices", modal);
+    if (hideConnNotices) hideConnNotices.checked = !!data.hideConnectionNotices;
     if (typeof data.movieInfo === "boolean") {
       writeMovieInfoToggle(modal, data.movieInfo);
     }
@@ -660,6 +667,19 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
 
                 <section class="btfw-ts-card">
                   <header class="btfw-ts-card__header">
+                    <h3>Connection notices</h3>
+                    <p>Keep “Connected”, “Disconnected”, and repeated join lines out of chat.</p>
+                  </header>
+                  <div class="btfw-ts-card__body">
+                    <label class="checkbox btfw-checkbox">
+                      <input type="checkbox" id="btfw-chat-hide-connection-notices"> <span>Hide connection notices in chat</span>
+                    </label>
+                    <p class="btfw-help">Chat stays readable when your connection drops and returns: the “Connected” / “Disconnected from server.” lines and repeated “has joined” notices are hidden. Only affects your view, and kick or flood warnings still show.</p>
+                  </div>
+                </section>
+
+                <section class="btfw-ts-card">
+                  <header class="btfw-ts-card__header">
                     <h3>Notification sounds</h3>
                     <p>Pick custom audio cues for channel activity.</p>
                   </header>
@@ -868,6 +888,7 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
     const autoScrollOn = $("#btfw-chat-autoscroll", m)?.checked;
     const hoverMagnifyOn = $("#btfw-image-hover-magnify", m)?.checked;
     const joinNoticesOn = $("#btfw-chat-join-notices", m)?.checked;
+    const hideConnNoticesOn = !!$("#btfw-chat-hide-connection-notices", m)?.checked;
     const movieInfoOn = readMovieInfoToggle(m);
     const chatSide    = $("#btfw-chat-side", m)?.value || "right";
 
@@ -878,6 +899,7 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
     set(LS_KEYS.chatAutoScroll, autoScrollOn ? "1" : "0");
     set(LS_KEYS.imageHoverMagnify, hoverMagnifyOn ? "1" : "0");
     set(LS_KEYS.chatJoinNotices, joinNoticesOn ? "1":"0");
+    setHideNoticesEnabled(hideConnNoticesOn, { storage: window.localStorage, target: document });
     set(LS_KEYS.layoutSide, chatSide);
     setMovieInfoEnabled(movieInfoOn);
 
@@ -915,6 +937,7 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
         avatarsMode, chatTextPx: parseInt(chatTextPx,10),
         emoteSize, mediaScale: mediaScalePct, gifAutoplay: !!gifAutoOn, chatAutoScroll: !!autoScrollOn, imageHoverMagnify: !!hoverMagnifyOn,
         joinNotices: !!joinNoticesOn,
+        hideConnectionNotices: hideConnNoticesOn,
         movieInfo: movieInfoOn,
         chatSide,
         userAppearance
@@ -955,6 +978,8 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
       $("#btfw-chat-autoscroll", m).checked = get(LS_KEYS.chatAutoScroll, "1") === "1";
       $("#btfw-image-hover-magnify", m).checked = get(LS_KEYS.imageHoverMagnify, "0") === "1";
       $("#btfw-chat-join-notices", m).checked = get(LS_KEYS.chatJoinNotices, "1") === "1";
+      const hideConnToggle = $("#btfw-chat-hide-connection-notices", m);
+      if (hideConnToggle) hideConnToggle.checked = isHideNoticesEnabled(window.localStorage);
       const movieInfoToggle = $("#btfw-movie-info-enabled", m);
       if (movieInfoToggle) movieInfoToggle.checked = isMovieInfoEnabled();
       const layoutSelect = $("#btfw-chat-side", m);
