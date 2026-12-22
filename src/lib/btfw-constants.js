@@ -29,6 +29,7 @@ export const EVENTS = Object.freeze({
   chatImageHoverMagnifyChanged: "btfw:chat:imageHoverMagnifyChanged",
   chatGifAutoplayChanged: "btfw:chat:gifAutoplayChanged",
   chatJoinNoticesChanged: "btfw:chat:joinNoticesChanged",
+  chatConnectionNoticesChanged: "btfw:chat:connectionNoticesChanged",
   movieInfoChanged: "btfw:movieInfo:changed",
   layoutChatSideChanged: "btfw:layout:chatSideChanged",
   themeSettingsOpen: "btfw:themeSettings:open"
@@ -43,6 +44,7 @@ export const LS_KEYS = Object.freeze({
   chatAutoScroll: "btfw:chat:autoScroll",
   imageHoverMagnify: "btfw:chat:imageHoverMagnify",
   chatJoinNotices: "btfw:chat:joinNotices",
+  chatHideConnectionNotices: "btfw:chat:hideConnectionNotices",
   layoutSide: "btfw:layout:chatSide",
   chatIgnore: "btfw:chat:ignore",
   chatUnameColors: "btfw:chat:unameColors",

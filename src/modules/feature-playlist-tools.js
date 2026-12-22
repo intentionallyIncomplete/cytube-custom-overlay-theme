@@ -447,7 +447,10 @@ BTFW.define("feature:playlist-tools", [], async () => {
   function tuneQueueSortable() {
     const jq = window.jQuery;
     const queue = jq && jq("#queue");
-    if (!queue || !queue.hasClass("ui-sortable") || queue.data("btfwSortTuned")) return;
+    // Fixtures ship a jQuery stub whose selections lack .hasClass(); treat that
+    // as "no sortable to tune" instead of throwing during boot.
+    if (!queue || typeof queue.hasClass !== "function") return;
+    if (!queue.hasClass("ui-sortable") || queue.data("btfwSortTuned")) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     queue.sortable("option", {
       axis: "y",
