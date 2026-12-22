@@ -55,6 +55,15 @@ export const IGNORED_FOR_LAYOUT_CONTRACT: ReadonlySet<string> = new Set([
  */
 export const ROOT_DIRECTORY_CATALOG: readonly RootDirectoryEntry[] = [
   {
+    path: ".codegraph",
+    ownership: "local-ephemera",
+    decision: "keep",
+    destination: ".codegraph/",
+    followUpIssue: null,
+    purpose: "Local CodeGraph index cache for code search tooling.",
+    notes: "Gitignored; rebuilt on demand, never ships to the CDN tree.",
+  },
+  {
     path: ".cursor",
     ownership: "local-ephemera",
     decision: "keep",

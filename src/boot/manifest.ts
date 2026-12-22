@@ -33,6 +33,7 @@ export const BOOT_CHAT = [
   "feature:chat-avatars",
   "feature:chat-timestamps",
   "feature:chat-ignore",
+  "feature:chat-notices",
   "feature:poll-overlay",
   "feature:chatPanels",
   "feature:notify",

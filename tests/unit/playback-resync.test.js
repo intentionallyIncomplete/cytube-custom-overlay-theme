@@ -111,6 +111,48 @@ describe("playback resync", () => {
     assert.equal(global.window.BTFW._playbackResyncDone, undefined);
   });
 
+  it("test_getPlayerTime_resolves_null_when_player_never_calls_back", async () => {
+    // A media URL that 404s (or a request that never settles) leaves the
+    // player with no time to report; resync must not wait on it forever.
+    global.window.PLAYER = { mediaId: "dead", mediaType: "custom", getTime() {} };
+
+    const started = Date.now();
+    const t = await api.getPlayerTime(25);
+    const elapsed = Date.now() - started;
+
+    assert.equal(t, null);
+    assert.ok(elapsed < 2000, `expected a quick timeout, waited ${elapsed}ms`);
+  });
+
+  it("test_seekUntilSynced_gives_up_when_player_hangs", async () => {
+    global.window.PLAYER = {
+      paused: false,
+      play() {},
+      getTime() {},
+      seekTo() {}
+    };
+
+    const started = Date.now();
+    const ok = await api.seekUntilSynced(600, { timeout: 60, interval: 10 });
+    const elapsed = Date.now() - started;
+
+    assert.equal(ok, false);
+    assert.ok(elapsed < 3000, `expected seekUntilSynced to return, waited ${elapsed}ms`);
+  });
+
+  it("test_playbackResync_bounded_when_player_hangs", async () => {
+    global.window.PLAYER = { mediaId: "dead", mediaType: "custom", getTime() {}, seekTo() {} };
+
+    const p = api.playbackResyncIfNeeded({ changeMediaTimeout: 10, maxAttempts: 1, seekTimeout: 60 });
+    capturedOnce.fn({ currentTime: 50, paused: false });
+    const started = Date.now();
+    await p;
+    const elapsed = Date.now() - started;
+
+    assert.equal(global.window.BTFW._playbackResyncDone, undefined);
+    assert.ok(elapsed < 3000, `resync should finish on its own, waited ${elapsed}ms`);
+  });
+
   it("test_applyServerPlayback_unpauses_when_server_playing", () => {
     let played = false;
     global.window.PLAYER = {

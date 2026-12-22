@@ -70,6 +70,7 @@ const esmModuleFiles = [
   "src/modules/feature-chat.js",
   "src/modules/feature-chat-avatars.js",
   "src/modules/feature-chat-ignore.js",
+  "src/modules/feature-chat-notices.js",
   "src/modules/feature-chat-username-colors.js",
   "src/modules/feature-navbar.js",
   "src/modules/feature-stack.js",

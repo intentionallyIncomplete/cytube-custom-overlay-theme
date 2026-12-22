@@ -475,12 +475,20 @@ interface BootOverlayApi {
       });
     })
     .then(function () {
-      return window.BTFW.init("feature:syncGuard").then(function (sg) {
-        const syncGuard = sg as { playbackResyncIfNeeded?: () => Promise<void> } | null;
-        return syncGuard && syncGuard.playbackResyncIfNeeded
-          ? syncGuard.playbackResyncIfNeeded()
-          : Promise.resolve();
-      });
+      // Playback resync talks to the player and waits on changeMedia/seek
+      // events, which a broken/missing media URL can stall for tens of seconds.
+      // The overlay is not a function of the current video, so boot never waits
+      // on it: kick it off in the background and let failures stay in the log.
+      void window.BTFW.init("feature:syncGuard")
+        .then(function (sg) {
+          const syncGuard = sg as { playbackResyncIfNeeded?: () => Promise<void> } | null;
+          return syncGuard && syncGuard.playbackResyncIfNeeded
+            ? syncGuard.playbackResyncIfNeeded()
+            : undefined;
+        })
+        .catch(function (err: unknown) {
+          console.warn("[BTFW] playback resync failed:", err);
+        });
     })
     .then(function () {
       console.log(`[BTFW v${__BTFW_VERSION__}] Ready.`);

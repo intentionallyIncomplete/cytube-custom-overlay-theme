@@ -4,6 +4,7 @@ BTFW.define('feature:syncGuard', [], async () => {
   const SEEK_TIMEOUT_MS = 8000;
   const SEEK_INTERVAL_MS = 200;
   const POST_BOOT_GUARD_MS = 30000;
+  const GET_TIME_TIMEOUT_MS = 400;
 
   function hasActiveMedia() {
     const p = window.PLAYER;
@@ -19,17 +20,32 @@ BTFW.define('feature:syncGuard', [], async () => {
     return DEFAULT_SYNC_ACCURACY;
   }
 
-  function getPlayerTime() {
+  /**
+   * A player stuck on a dead media URL (4xx/5xx, or a request that never
+   * settles) simply never calls the getTime callback. Without the timeout the
+   * promise never resolves and every caller — including the boot-time resync —
+   * waits forever.
+   */
+  function getPlayerTime(timeoutMs = GET_TIME_TIMEOUT_MS) {
     return new Promise((resolve) => {
       const p = window.PLAYER;
       if (!p || typeof p.getTime !== 'function') {
         resolve(null);
         return;
       }
+      let settled = false;
+      let timer = null;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        resolve(value);
+      };
+      timer = setTimeout(() => finish(null), timeoutMs);
       try {
-        p.getTime((t) => resolve(typeof t === 'number' && Number.isFinite(t) ? t : null));
+        p.getTime((t) => finish(typeof t === 'number' && Number.isFinite(t) ? t : null));
       } catch (_) {
-        resolve(null);
+        finish(null);
       }
     });
   }
@@ -165,6 +181,7 @@ BTFW.define('feature:syncGuard', [], async () => {
       ? options.changeMediaTimeout
       : CHANGE_MEDIA_TIMEOUT_MS;
     const maxAttempts = typeof options.maxAttempts === 'number' ? options.maxAttempts : 2;
+    const seekTimeout = typeof options.seekTimeout === 'number' ? options.seekTimeout : SEEK_TIMEOUT_MS;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const media = await waitForChangeMedia(changeMediaTimeout);
@@ -172,7 +189,7 @@ BTFW.define('feature:syncGuard', [], async () => {
         continue;
       }
 
-      const synced = await seekUntilSynced(media.currentTime, { paused: media.paused });
+      const synced = await seekUntilSynced(media.currentTime, { paused: media.paused, timeout: seekTimeout });
       if (synced) {
         window.BTFW._playbackResyncDone = true;
         armPostBootSyncGuard();

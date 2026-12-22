@@ -40,10 +40,19 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
     --btfw-color-text: var(--btfw-theme-text, #{$btfw-color-text-fallback});
     --btfw-color-chat-text: var(--btfw-theme-chat-text, #{$btfw-color-chat-text-fallback});
     --btfw-color-accent: var(--btfw-theme-accent, #{$btfw-color-accent-fallback});
-    --btfw-color-on-accent: color-mix(in srgb, var(--btfw-color-text) 94%, white 6%);
+
+    // Optional per-theme override (util:themeRuntime sets --btfw-theme-on-accent only
+    // when a palette defines an onAccent hex for light accents like lime or amber).
+    --btfw-color-on-accent: var(
+      --btfw-theme-on-accent,
+      color-mix(in srgb, var(--btfw-color-text) 94%, white 6%)
+    );
     --btfw-color-text-soft: color-mix(in srgb, var(--btfw-color-text) 82%, transparent 18%);
     --btfw-color-text-muted: color-mix(in srgb, var(--btfw-color-text) 62%, transparent 38%);
-    --btfw-border: color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%);
+
+    // Optional per-theme border hex (--btfw-theme-border); themes without one keep
+    // the accent-derived hairline exactly as before.
+    --btfw-border: var(--btfw-theme-border, color-mix(in srgb, var(--btfw-color-accent) 12%, transparent 88%));
     --btfw-card-bg: color-mix(in srgb, var(--btfw-color-panel) 88%, transparent 12%);
     --btfw-radius: #{$btfw-radius};
     --btfw-radius-md: #{$btfw-radius-md};
@@ -59,9 +68,17 @@ $btfw-font-default: 'Inter', 'Segoe UI', sans-serif;
 
     // Emphasis tiers: accent is a semantic token, not a continuous tint knob.
     // selected = accent-tinted surface + rail; hover = subtle tint; action = solid accent.
-    --btfw-state-hover: color-mix(in srgb, var(--btfw-color-accent) 7%, var(--btfw-color-panel) 93%);
+    --btfw-state-hover: color-mix(
+      in srgb,
+      var(--btfw-theme-accent-2, var(--btfw-color-accent)) 7%,
+      var(--btfw-color-panel) 93%
+    );
     --btfw-state-selected: color-mix(in srgb, var(--btfw-color-accent) 12%, var(--btfw-color-panel) 88%);
-    --btfw-state-rail: color-mix(in srgb, var(--btfw-color-accent) 70%, transparent 30%);
+    --btfw-state-rail: color-mix(
+      in srgb,
+      var(--btfw-theme-accent-2, var(--btfw-color-accent)) 70%,
+      transparent 30%
+    );
     --btfw-surface-highlight: color-mix(in srgb, var(--btfw-color-text) 8%, transparent 92%);
     --btfw-surface-divider: color-mix(in srgb, var(--btfw-color-text) 10%, transparent 90%);
     --btfw-chat-min: #{$btfw-chat-min};
