@@ -59,6 +59,65 @@ BTFW.define("util:themeRuntime", [], async () => {
         chatText: "#e8dcc8",
         accent: "#ffcc00"
       }
+    },
+    // The four palettes below also set optional accent2 / border / onAccent
+    // tokens (OPTIONAL_COLOR_KEYS). Values marked "derived" are WCAG-driven tints
+    // or shades of a palette hex; tests/unit/theme-presets-contrast.vitest.ts
+    // recomputes every ratio and fails if one drops below its target.
+    amethystGrove: {
+      name: "Amethyst Grove",
+      colors: {
+        background: "#6d349f",
+        surface: "#885fa8",
+        panel: "#6d349f",
+        text: "#f2f5f9",       // derived: lighter tint of #e5eaf3 (4.52:1 on surface #885fa8)
+        chatText: "#adc7d4",   // derived: lighter tint of #96b7c8 (4.50:1 on background)
+        accent: "#a5cb24",
+        accent2: "#daea56",
+        border: "#885fa8",
+        onAccent: "#683197"    // derived: darker shade of #6d349f (4.51:1 on accent #a5cb24)
+      }
+    },
+    duskLantern: {
+      name: "Dusk Lantern",
+      colors: {
+        background: "#34294c",
+        surface: "#344647",
+        panel: "#524480",
+        text: "#bfb7f2",       // derived: lighter tint of #8f81e9 (4.51:1 on panel #524480)
+        chatText: "#bfb7f2",   // derived: same tint of #8f81e9 (4.51:1 on panel #524480)
+        accent: "#efab10",
+        accent2: "#63777e",
+        border: "#8f9da2",     // derived: lighter tint of #63777e (3.01:1 on panel #524480)
+        onAccent: "#34294c"
+      }
+    },
+    tidalMint: {
+      name: "Tidal Mint",
+      colors: {
+        background: "#015a84",
+        surface: "#014d72",    // derived: darker shade of #015a84 so layers separate
+        panel: "#014362",      // derived: darker shade of #015a84 so layers separate
+        text: "#f1edea",
+        chatText: "#badfcd",
+        accent: "#05b084",
+        border: "#21b992",     // derived: lighter tint of #05b084 (3.01:1 on background)
+        onAccent: "#013751"    // derived: darker shade of #015a84 (4.53:1 on accent #05b084)
+      }
+    },
+    forestRose: {
+      name: "Forest Rose",
+      colors: {
+        background: "#126842",
+        surface: "#0f5838",    // derived: darker shade of #126842 so text stays legible
+        panel: "#0d492e",      // derived: darker shade of #126842 so text stays legible
+        text: "#d6d2cd",       // derived: lighter tint of #c9c3bd (4.53:1 on background)
+        chatText: "#e2d1ae",   // derived: lighter tint of #cfb177 (4.53:1 on background)
+        accent: "#f48b9a",
+        accent2: "#5ca484",
+        border: "#80b89f",     // derived: lighter tint of #5ca484 (3.01:1 on background)
+        onAccent: "#0d482e"    // derived: darker shade of #126842 (4.54:1 on accent #f48b9a)
+      }
     }
   };
 
@@ -125,6 +184,8 @@ BTFW.define("util:themeRuntime", [], async () => {
   const previewStylesheetPromises = new Map();
 
   const COLOR_KEYS = ["background", "surface", "panel", "text", "chatText", "accent"];
+  /** Secondary accent, border and on-accent overrides: optional, only set when a theme defines them. */
+  const OPTIONAL_COLOR_KEYS = ["accent2", "border", "onAccent"];
   const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
   const DEFAULT_APPEARANCE = {
@@ -364,8 +425,18 @@ BTFW.define("util:themeRuntime", [], async () => {
     COLOR_KEYS.forEach((key) => {
       colors[key] = normalizeHexColor(srcColors[key], colors[key]);
     });
+    OPTIONAL_COLOR_KEYS.forEach((key) => {
+      const value = normalizeHexColor(srcColors[key], null);
+      if (value) colors[key] = value;
+    });
     if (tint !== "custom" && TINT_PRESETS[tint]) {
-      Object.assign(colors, TINT_PRESETS[tint].colors);
+      const presetColors = TINT_PRESETS[tint].colors;
+      Object.assign(colors, presetColors);
+      // A preset owns the optional tokens: don't let a previous theme's border
+      // or on-accent leak onto a preset that does not define them.
+      OPTIONAL_COLOR_KEYS.forEach((key) => {
+        if (!presetColors[key]) delete colors[key];
+      });
     }
     const typoSrc = input.typography && typeof input.typography === "object" ? input.typography : {};
     const typography = {
@@ -415,10 +486,15 @@ BTFW.define("util:themeRuntime", [], async () => {
       "--btfw-theme-panel": panel,
       "--btfw-theme-text": text,
       "--btfw-theme-chat-text": chatText,
-      "--btfw-theme-accent": accent
+      "--btfw-theme-accent": accent,
+      "--btfw-theme-accent-2": colors.accent2 || "",
+      "--btfw-theme-border": colors.border || "",
+      "--btfw-theme-on-accent": colors.onAccent || ""
     };
     Object.keys(map).forEach((key) => {
       if (map[key]) root.style.setProperty(key, map[key]);
+      // Themes that omit an optional token must not inherit the previous theme's.
+      else root.style.removeProperty(key);
     });
     root.setAttribute("data-btfw-theme-tint", theme.tint || "custom");
     try {
@@ -476,6 +552,7 @@ BTFW.define("util:themeRuntime", [], async () => {
     FONT_DEFAULT_ID,
     FONT_FALLBACK_FAMILY,
     COLOR_KEYS,
+    OPTIONAL_COLOR_KEYS,
     DEFAULT_APPEARANCE,
     cloneAppearance,
     normalizeAppearanceConfig,

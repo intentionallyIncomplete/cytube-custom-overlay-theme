@@ -113,6 +113,11 @@ BTFW.define("feature:themeSettings", ["util:themeRuntime", "util:themePresets", 
   function readGeneralTabDraft(modal) {
     const tint = $("#btfw-user-tint", modal)?.value || "midnight";
     const colors = {};
+    // Optional tokens (border, onAccent, accent2) have no swatch: carry them
+    // over from the draft so tweaking one of the six colours keeps the trim.
+    (themeRuntime.OPTIONAL_COLOR_KEYS || []).forEach((key) => {
+      if (appearanceDraft.colors?.[key]) colors[key] = appearanceDraft.colors[key];
+    });
     themeRuntime.COLOR_KEYS.forEach((key) => {
       colors[key] = $(`#btfw-user-color-${key}`, modal)?.value || appearanceDraft.colors[key];
     });
